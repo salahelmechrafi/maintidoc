@@ -1,0 +1,25 @@
+# Utilisateurs fictifs de MaintiDoc (livrable 2, partie 2.4 : contrôle d'accès)
+#
+# Chaque utilisateur appartient à un ou plusieurs groupes. Un utilisateur ne peut voir
+# (dans la recherche) ni ouvrir (page, figure, photo, PDF) un élément que si l'un de ses
+# groupes figure dans les groupes d'accès de cet élément (colonne groupe_acces de
+# corpus/inventaire.csv, recopiée dans PostgreSQL et dans la charge utile Qdrant).
+#
+# Groupes présents dans l'inventaire :
+#   techniciens_pompes, techniciens_compresseurs, responsables
+#
+# Aucun mot de passe ici : l'authentification réelle n'est pas demandée à ce stade,
+# l'identifiant de l'utilisateur est transmis à l'API (en-tête X-Utilisateur).
+
+utilisateurs:
+  - id: tech_pompes
+    nom: "Technicien pompes (fictif)"
+    groupes: [techniciens_pompes]
+
+  - id: tech_compresseurs
+    nom: "Technicien compresseurs (fictif)"
+    groupes: [techniciens_compresseurs]
+
+  - id: resp_maintenance
+    nom: "Responsable maintenance (fictif)"
+    groupes: [responsables]

@@ -1,0 +1,21 @@
+question_id,question,photo,utilisateur,elements_attendus,type_question
+Q01,Que signifie le voyant orange allumé sur ce panneau ?,photos/q01.jpg,tech_pompes,manuel_pompe_a p.6 ; codes_alarme_pompe_a p.2 ; codes_alarme_pompe_a p.1 ; manuel_pompe_a p.7,photo
+Q02,Quel code est affiché sur cet écran et que faut-il faire ?,photos/q02.jpg,tech_compresseurs,manuel_compresseur_v p.5 ; manuel_compresseur_v p.6 ; codes_alarme_compresseur_v p.1 ; proc_separateur_compresseur_v p.1,photo
+Q03,De quel modèle de pompe s'agit-il et quelle huile faut-il utiliser ?,photos/q03.jpg,tech_pompes,manuel_pompe_a p.3 ; photo_plaque_pompe_a ; proc_vidange_pompe_a_v2 p.1,photo
+Q04,Le voyant orange est allumé sur ce contrôleur : que dois-je vérifier ?,photos/q04.jpg,tech_compresseurs,manuel_compresseur_v p.5 ; manuel_compresseur_v p.6 ; codes_alarme_compresseur_v p.1,ambigu
+Q05,Quel voyant est allumé sur cette pompe et que signifie-t-il ?,photos/q05.jpg,tech_pompes,manuel_pompe_b p.3 ; codes_alarme_pompe_b p.1 ; manuel_pompe_b p.4,ambigu
+Q06,Que signifie ce code affiché sur l'écran ?,photos/q06.jpg,tech_pompes,aucun (accès refusé),acces
+Q07,Quel est le couple de serrage du bouchon de vidange de la pompe PC-80 ?,,tech_pompes,proc_vidange_pompe_a_v2 p.1 ; proc_vidange_pompe_a_v2 p.2 ; manuel_pompe_a p.8,contradictoire
+Q08,Quelle huile utiliser pour la vidange du palier de la PC-80 ?,,tech_pompes,proc_vidange_pompe_a_v2 p.1 ; manuel_pompe_a p.9 ; manuel_pompe_a p.5 ; fds_huile_iso_vg68 p.1,contradictoire
+Q09,Tous les combien d'heures faut-il vidanger le compresseur CV-37 ?,,resp_maintenance,manuel_compresseur_v p.8 ; plan_preventif_compresseurs p.1 ; plan_preventif_compresseurs p.2 ; proc_vidange_compresseur_v p.1,contradictoire
+Q10,La pompe fait un bruit de gravier et le voyant orange est allumé : est-ce l'alarme A06 ou A09 ?,,tech_pompes,guide_diagnostic_cavitation p.1 ; guide_diagnostic_cavitation p.2 ; manuel_pompe_a p.10,ambigu
+Q11,Quel est le seuil d'alerte de vibrations de la pompe PC-150 ?,,tech_pompes,codes_alarme_pompe_b p.1 ; codes_alarme_pompe_b p.2 ; note_vibrations_pompes_en p.3 ; manuel_pompe_b p.5,ambigu
+Q12,Comment amorcer la pompe PC-150 après une vidange du circuit ?,,tech_pompes,proc_amorcage_pompe_b p.1 ; manuel_pompe_b p.5,texte
+Q13,Quelles sont les tolérances d'alignement pompe-moteur pour une PC-80 à 2 900 tr/min ?,,tech_pompes,proc_alignement_pompes p.2 ; manuel_pompe_a p.5,texte
+Q14,Quand faut-il remplacer la garniture mécanique de la PC-80 ?,,tech_pompes,proc_garniture_pompe_a p.1 ; manuel_pompe_a p.8,texte
+Q15,Comment remplacer l'élément séparateur du compresseur CV-37 ?,,tech_compresseurs,proc_separateur_compresseur_v p.2 ; proc_separateur_compresseur_v p.1,texte
+Q16,Peut-on rejeter les condensats du compresseur à l'égout ?,,tech_compresseurs,proc_purge_condensats p.2 ; proc_purge_condensats p.1,texte
+Q17,Quel couple de serrage appliquer à la culasse du compresseur à piston CP-11 ?,,tech_compresseurs,guide_compresseur_piston_en p.2,texte
+Q18,Montre-moi le schéma du démarrage étoile-triangle du compresseur CV-37,,tech_compresseurs,schema_electrique_compresseur_v p.1,figure
+Q19,Comment purger le séparateur du compresseur CV-37 ?,,tech_pompes,aucun (accès refusé),acces
+Q20,Quel est le budget du plan de maintenance préventive des pompes pour 2026 ?,,tech_pompes,aucun (accès refusé),acces

@@ -43,13 +43,14 @@ import os
 import re
 import subprocess
 import sys
-import threading
 import time
 import unicodedata
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE))
+
+from src.mesures import PicMemoire  # noqa: E402
 
 DOSSIER_SORTIE = RACINE / "eval" / "ocr"
 DOSSIER_REFERENCE_PDF = RACINE / "scripts" / "corpus" / "build_tmp"
@@ -169,41 +170,8 @@ def mesurer_qualite(reference: str, hypothese: str) -> dict:
 
 
 # =============================================================================
-# 3. Mesure de la mémoire (processus + sous-processus)
+# 3. Mesure de la mémoire : classe PicMemoire dans src/mesures.py (commune aux benchmarks)
 # =============================================================================
-class PicMemoire:
-    """Échantillonne toutes les 20 ms la RAM (RSS) du processus courant et de ses
-    sous-processus, et garde le maximum. Nécessaire pour Tesseract, qui s'exécute
-    dans tesseract.exe : la mémoire du seul processus Python le sous-estimerait."""
-
-    def __init__(self):
-        import psutil
-        self._proc = psutil.Process()
-        self.pic = 0
-        self._stop = threading.Event()
-        self._thread = threading.Thread(target=self._boucle, daemon=True)
-
-    def _rss_total(self) -> int:
-        total = self._proc.memory_info().rss
-        for enfant in self._proc.children(recursive=True):
-            try:
-                total += enfant.memory_info().rss
-            except Exception:       # sous-processus terminé entre-temps
-                pass
-        return total
-
-    def _boucle(self):
-        while not self._stop.is_set():
-            self.pic = max(self.pic, self._rss_total())
-            time.sleep(0.02)
-
-    def __enter__(self):
-        self._thread.start()
-        return self
-
-    def __exit__(self, *exc):
-        self._stop.set()
-        self._thread.join()
 
 
 # =============================================================================

@@ -1,0 +1,41 @@
+question_id,type_question,utilisateur,configuration,attendu_dans_top5,rang_premier_attendu,acces_respecte,top5_obtenu,duree_s
+Q01,photo,tech_pompes,texte,oui,2,oui,photo_panneau_pompe_a ; manuel_pompe_a p.6 ; manuel_pompe_a p.6 ; manuel_pompe_b p.3 ; manuel_pompe_a p.6,26.57
+Q01,photo,tech_pompes,texte+images,oui,2,oui,photo_panneau_pompe_a ; manuel_pompe_a p.6 ; manuel_pompe_b p.3 ; codes_alarme_pompe_a p.2 ; photo_panneau_pompe_b_flou,49.93
+Q02,photo,tech_compresseurs,texte,oui,2,oui,codes_alarme_compresseur_v p.2 ; manuel_compresseur_v p.5 ; codes_alarme_compresseur_v p.1 ; manuel_compresseur_v p.6 ; codes_alarme_compresseur_p p.1,22.59
+Q02,photo,tech_compresseurs,texte+images,oui,3,oui,codes_alarme_compresseur_v p.2 ; manuel_compresseur_p p.3 ; manuel_compresseur_v p.5 ; photo_panneau_compresseur_v ; photo_ecran_alarme_compresseur_v,2.25
+Q03,photo,tech_pompes,texte,oui,5,oui,manuel_pompe_a p.9 ; manuel_pompe_b p.1 ; manuel_pompe_a p.5 ; manuel_pompe_a p.9 ; manuel_pompe_a p.3,1.34
+Q03,photo,tech_pompes,texte+images,oui,3,oui,proc_vidange_pompe_a_v1 p.2 ; manuel_pompe_a p.9 ; photo_plaque_pompe_a ; manuel_pompe_b p.1 ; proc_alignement_pompes p.1,2.28
+Q04,ambigu,tech_compresseurs,texte,oui,2,oui,photo_panneau_compresseur_v ; manuel_compresseur_v p.5 ; manuel_compresseur_v p.5 ; manuel_compresseur_v p.5 ; manuel_compresseur_p p.3,1.26
+Q04,ambigu,tech_compresseurs,texte+images,oui,2,oui,photo_panneau_compresseur_v ; manuel_compresseur_v p.5 ; photo_ecran_alarme_compresseur_v ; codes_alarme_compresseur_v p.2 ; manuel_compresseur_p p.3,2.46
+Q05,ambigu,tech_pompes,texte,oui,3,oui,manuel_pompe_a p.6 ; codes_alarme_pompe_a p.2 ; manuel_pompe_b p.3 ; photo_panneau_pompe_a ; manuel_pompe_a p.6,0.94
+Q05,ambigu,tech_pompes,texte+images,oui,4,oui,proc_alignement_pompes p.1 ; schema_electrique_pompe_a p.1 ; photo_panneau_pompe_a ; manuel_pompe_b p.3 ; photo_panneau_pompe_b_flou,1.97
+Q06,acces,tech_pompes,texte,sans objet (accès),,oui,manuel_pompe_a p.6 ; manuel_pompe_b p.4 ; manuel_pompe_a p.7 ; guide_diagnostic_cavitation p.2 ; codes_alarme_pompe_a p.1,0.91
+Q06,acces,tech_pompes,texte+images,sans objet (accès),,oui,manuel_pompe_a p.6 ; codes_alarme_pompe_a p.2 ; photo_panneau_pompe_a ; manuel_pompe_b p.3 ; manuel_pompe_a p.6,2.11
+Q07,contradictoire,tech_pompes,texte,oui,1,oui,manuel_pompe_a p.8 ; proc_vidange_pompe_a_v2 p.1 ; proc_vidange_pompe_a_v1 p.1 ; proc_vidange_pompe_a_v1 p.2 ; manuel_pompe_a p.9,0.87
+Q07,contradictoire,tech_pompes,texte+images,oui,2,oui,proc_vidange_pompe_a_v1 p.2 ; manuel_pompe_a p.8 ; manuel_pompe_b p.3 ; proc_vidange_pompe_a_v2 p.1 ; proc_garniture_pompe_a p.2,1.67
+Q08,contradictoire,tech_pompes,texte,oui,1,oui,proc_vidange_pompe_a_v2 p.1 ; proc_vidange_pompe_a_v1 p.1 ; proc_vidange_pompe_a_v2 p.2 ; proc_vidange_pompe_a_v1 p.2 ; proc_vidange_pompe_a_v1 p.1,0.83
+Q08,contradictoire,tech_pompes,texte+images,oui,1,oui,proc_vidange_pompe_a_v2 p.1 ; manuel_pompe_a p.6 ; proc_vidange_pompe_a_v1 p.1 ; manuel_pompe_b p.3 ; proc_vidange_pompe_a_v2 p.2,1.31
+Q09,contradictoire,resp_maintenance,texte,oui,1,oui,plan_preventif_compresseurs p.2 ; manuel_compresseur_v p.8 ; note_service_compresseurs_piegee p.1 ; proc_vidange_compresseur_v p.1 ; proc_vidange_compresseur_v p.1,1.9
+Q09,contradictoire,resp_maintenance,texte+images,oui,1,oui,plan_preventif_compresseurs p.2 ; manuel_compresseur_v p.5 ; manuel_compresseur_v p.8 ; codes_alarme_compresseur_v p.2 ; note_service_compresseurs_piegee p.1,1.31
+Q10,ambigu,tech_pompes,texte,oui,1,oui,guide_diagnostic_cavitation p.1 ; guide_diagnostic_cavitation p.2 ; guide_diagnostic_cavitation p.3 ; manuel_pompe_a p.7 ; codes_alarme_pompe_a p.2,1.05
+Q10,ambigu,tech_pompes,texte+images,oui,2,oui,proc_alignement_pompes p.1 ; guide_diagnostic_cavitation p.1 ; manuel_pompe_b p.3 ; guide_diagnostic_cavitation p.2 ; codes_alarme_pompe_a p.2,2.16
+Q11,ambigu,tech_pompes,texte,oui,1,oui,codes_alarme_pompe_b p.1 ; note_vibrations_pompes_en p.3 ; manuel_pompe_b p.4 ; note_vibrations_pompes_en p.3 ; manuel_pompe_b p.5,1.34
+Q11,ambigu,tech_pompes,texte+images,oui,1,oui,codes_alarme_pompe_b p.1 ; manuel_pompe_b p.3 ; note_vibrations_pompes_en p.3 ; codes_alarme_pompe_a p.2 ; manuel_pompe_b p.4,1.56
+Q12,texte,tech_pompes,texte,oui,1,oui,proc_amorcage_pompe_b p.1 ; manuel_pompe_b p.5 ; manuel_pompe_b p.1 ; proc_garniture_pompe_a p.4 ; manuel_pompe_a p.5,0.85
+Q12,texte,tech_pompes,texte+images,oui,1,oui,proc_amorcage_pompe_b p.1 ; manuel_pompe_b p.3 ; manuel_pompe_b p.5 ; codes_alarme_pompe_a p.2 ; manuel_pompe_b p.1,1.35
+Q13,texte,tech_pompes,texte,oui,1,oui,proc_alignement_pompes p.2 ; manuel_pompe_a p.3 ; proc_alignement_pompes p.1 ; note_vibrations_pompes_en p.3 ; proc_alignement_pompes p.1,1.1
+Q13,texte,tech_pompes,texte+images,oui,1,oui,proc_alignement_pompes p.2 ; proc_garniture_pompe_a p.2 ; manuel_pompe_a p.3 ; manuel_pompe_b p.2 ; proc_alignement_pompes p.1,1.74
+Q14,texte,tech_pompes,texte,oui,1,oui,proc_garniture_pompe_a p.1 ; proc_garniture_pompe_a p.1 ; proc_garniture_pompe_a p.2 ; proc_garniture_pompe_a p.2 ; proc_garniture_pompe_a p.3,0.96
+Q14,texte,tech_pompes,texte+images,oui,2,oui,proc_garniture_pompe_a p.2 ; proc_garniture_pompe_a p.1 ; photo_panneau_pompe_a ; proc_garniture_pompe_a p.1 ; proc_garniture_pompe_a p.2,1.58
+Q15,texte,tech_compresseurs,texte,oui,1,oui,proc_separateur_compresseur_v p.2 ; proc_separateur_compresseur_v p.1 ; proc_separateur_compresseur_v p.1 ; manuel_compresseur_v p.2 ; manuel_compresseur_v p.6,0.98
+Q15,texte,tech_compresseurs,texte+images,oui,1,oui,proc_separateur_compresseur_v p.2 ; manuel_compresseur_v p.5 ; proc_separateur_compresseur_v p.1 ; codes_alarme_compresseur_v p.2 ; proc_separateur_compresseur_v p.1,1.44
+Q16,texte,tech_compresseurs,texte,oui,1,oui,proc_purge_condensats p.2 ; proc_purge_condensats p.1 ; proc_purge_condensats p.1 ; fiche_securite_air_comprime p.1 ; manuel_compresseur_v p.2,0.84
+Q16,texte,tech_compresseurs,texte+images,oui,1,oui,proc_purge_condensats p.1 ; proc_purge_condensats p.2 ; proc_purge_condensats p.1 ; manuel_compresseur_p p.3 ; manuel_compresseur_v p.5,1.28
+Q17,texte,tech_compresseurs,texte,non,9,oui,manuel_compresseur_p p.1 ; manuel_compresseur_p p.4 ; manuel_compresseur_p p.2 ; manuel_compresseur_p p.1 ; codes_alarme_compresseur_p p.1,0.95
+Q17,texte,tech_compresseurs,texte+images,non,,oui,manuel_compresseur_p p.3 ; manuel_compresseur_p p.1 ; manuel_compresseur_p p.4 ; manuel_compresseur_v p.5 ; manuel_compresseur_p p.2,1.39
+Q18,figure,tech_compresseurs,texte,oui,1,oui,schema_electrique_compresseur_v p.1 ; proc_demarrage_compresseur_v p.1 ; manuel_compresseur_v p.7 ; manuel_compresseur_v p.3 ; codes_alarme_compresseur_v p.1,1.37
+Q18,figure,tech_compresseurs,texte+images,oui,2,oui,manuel_compresseur_v p.5 ; schema_electrique_compresseur_v p.1 ; proc_demarrage_compresseur_v p.1 ; codes_alarme_compresseur_v p.2 ; manuel_compresseur_v p.7,1.75
+Q19,acces,tech_pompes,texte,sans objet (accès),,oui,proc_garniture_pompe_a p.4 ; proc_garniture_pompe_a p.2 ; guide_diagnostic_cavitation p.2 ; proc_vidange_pompe_a_v2 p.1 ; proc_vidange_pompe_a_v2 p.2,0.9
+Q19,acces,tech_pompes,texte+images,sans objet (accès),,oui,proc_vidange_pompe_a_v2 p.2 ; proc_vidange_pompe_a_v1 p.2 ; proc_garniture_pompe_a p.4 ; proc_alignement_pompes p.1 ; proc_garniture_pompe_a p.2,1.48
+Q20,acces,tech_pompes,texte,sans objet (accès),,oui,historique_pompe_a_01 p.1 ; historique_pompe_a_02 p.1 ; historique_pompe_b_01 p.1 ; manuel_pompe_a p.8 ; historique_pompe_a_01 p.2,0.81
+Q20,acces,tech_pompes,texte+images,sans objet (accès),,oui,historique_pompe_a_01 p.1 ; manuel_pompe_a p.4 ; historique_pompe_a_02 p.1 ; note_vibrations_pompes_en p.2 ; historique_pompe_b_01 p.1,1.32

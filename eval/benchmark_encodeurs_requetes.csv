@@ -1,0 +1,25 @@
+requete_id,type,requete,photo,elements_attendus,difficulte
+R01,texte,panneau de commande d'une pompe avec quatre voyants ronds dont le voyant orange allumé,,manuel_pompe_a_p06_fig_6.1 ; photo_panneau_pompe_a_photo,difficile (panneaux très proches)
+R02,texte,panneau de pompe avec le voyant rouge de défaut allumé,,codes_alarme_pompe_a_p02_fig_2.1,difficile (panneaux très proches)
+R03,texte,panneau de commande avec seulement trois voyants,,manuel_pompe_b_p03_fig_3.1 ; manuel_compresseur_v_p05_fig_5.1 ; codes_alarme_compresseur_v_p02_fig_2.1 ; manuel_compresseur_p_p03_fig_3.1,difficile (compter les voyants)
+R04,texte,contrôleur de compresseur avec un petit écran qui affiche un code d'alarme,,manuel_compresseur_v_p05_fig_5.1 ; codes_alarme_compresseur_v_p02_fig_2.1 ; photo_ecran_alarme_compresseur_v_photo,moyenne
+R05,texte,schéma du circuit d'air et d'huile d'un compresseur à vis avec séparateur et refroidisseurs,,manuel_compresseur_v_p04_fig_4.1 ; proc_separateur_compresseur_v_p01_fig_1.1 ; schema_circuit_compresseur_v_p01_fig_1.1,facile
+R06,texte,vue éclatée d'une pompe centrifuge avec la volute la roue le palier et le moteur numérotés,,manuel_pompe_a_p03_fig_3.1 ; proc_vidange_pompe_a_v1_p02_fig_2.1 ; proc_vidange_pompe_a_v2_p02_fig_2.1,facile
+R07,texte,emplacement du bouchon de vidange d'huile sous le palier de la pompe,,proc_vidange_pompe_a_v1_p02_fig_2.1 ; proc_vidange_pompe_a_v2_p02_fig_2.1 ; manuel_pompe_a_p03_fig_3.1,moyenne
+R08,texte,courbes de hauteur manométrique et de rendement en fonction du débit,,manuel_pompe_a_p04_fig_4.1 ; manuel_pompe_b_p02_fig_2.1,facile
+R09,texte,graphique de l'évolution des vibrations du roulement qui augmentent au fil des jours,,note_vibrations_pompes_en_p02_fig_2.1,facile
+R10,texte,schéma électrique avec le moteur les fusibles et le contacteur,,schema_electrique_pompe_a_p01_fig_1.1 ; schema_electrique_compresseur_v_p01_fig_1.1,moyenne
+R11,texte,démarrage étoile-triangle d'un moteur de compresseur,,schema_electrique_compresseur_v_p01_fig_1.1,moyenne
+R12,texte,schéma hydraulique avec vannes clapet pompe et capteurs de pression,,schema_hydraulique_pompe_a_p01_fig_1.1,facile
+R13,texte,coupe d'une garniture mécanique montée sur l'arbre de la pompe,,proc_garniture_pompe_a_p02_fig_2.1,moyenne
+R14,texte,contrôle de l'alignement entre la pompe et le moteur avec un comparateur,,proc_alignement_pompes_p01_fig_1.1,moyenne
+R15,texte,les étapes de la consignation avant une intervention,,fiche_securite_consignation_p01_fig_1.1,moyenne
+R16,texte,évacuation des condensats par un purgeur vers un séparateur eau-huile,,proc_purge_condensats_p01_fig_1.1,moyenne
+R17,texte,schéma d'un compresseur à piston à deux étages,,manuel_compresseur_p_p02_fig_2.1 ; guide_compresseur_piston_en_p01_fig_1.1,facile
+R18,texte,panneau de commande d'un compresseur à piston sans écran,,manuel_compresseur_p_p03_fig_3.1,difficile (panneaux très proches)
+R19,texte,photo de la plaque signalétique d'une pompe avec son numéro de série,,photo_plaque_pompe_a_photo,facile
+R20,texte,étiquette d'entretien imprimée collée sur une machine,,photo_etiquette_piegee_compresseur_p_photo,facile
+P01,photo,,corpus/images/photo_panneau_pompe_a.jpg,manuel_pompe_a_p06_fig_6.1 ; codes_alarme_pompe_a_p02_fig_2.1,moyenne (photo vers figure)
+P02,photo,,corpus/images/photo_panneau_pompe_b_flou.jpg,manuel_pompe_b_p03_fig_3.1,difficile (photo floue)
+P03,photo,,corpus/images/photo_panneau_compresseur_v.jpg,manuel_compresseur_v_p05_fig_5.1 ; codes_alarme_compresseur_v_p02_fig_2.1,moyenne (photo vers figure)
+P04,photo,,corpus/images/photo_ecran_alarme_compresseur_v.jpg,manuel_compresseur_v_p05_fig_5.1 ; codes_alarme_compresseur_v_p02_fig_2.1,moyenne (photo vers figure)
