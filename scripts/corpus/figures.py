@@ -169,7 +169,9 @@ def circuit_air_huile(name):
     arrow(ax, 2.6, 1.6, 2.6, 2.6, c="#b45f06"); arrow(ax, 4.6, 0.9, 4.6, 0.6, c="#b45f06")
     ax.text(9.1, 1.55, "sortie\nréseau\n7,5 bar", fontsize=7)
     ax.text(0.1, 0.2, "— air    — huile (orange)", fontsize=7)
-    ax.set_xlim(0, 9.8); ax.set_ylim(-0.1, 3.5)
+    # Livrable 2 : la limite haute était 3.5, exactement le haut du bloc « Réservoir
+    # séparateur » (y = 2.4 + 1.1) : son bord supérieur était coupé. Marge ajoutée.
+    ax.set_xlim(0, 9.8); ax.set_ylim(-0.1, 3.65)
     return _save(fig, name)
 
 

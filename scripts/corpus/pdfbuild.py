@@ -10,7 +10,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from PIL import Image as PILImage
 
-F = "/usr/share/fonts/truetype/dejavu/"
+from refs_polices import DOSSIER_DEJAVU as F   # chemin portable Linux / Windows
 pdfmetrics.registerFont(TTFont("DV", F + "DejaVuSans.ttf"))
 pdfmetrics.registerFont(TTFont("DVB", F + "DejaVuSans-Bold.ttf"))
 pdfmetrics.registerFont(TTFont("DVI", F + "DejaVuSans-Oblique.ttf"))

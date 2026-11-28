@@ -1,0 +1,70 @@
+# MaintiDoc - services de stockage (livrable 2)
+# Lancement : docker compose up -d     Arrêt : docker compose down
+# Les valeurs viennent du fichier .env (copier .env.example en .env).
+# L'API FastAPI et l'interface Streamlit tournent en local (voir README) ;
+# leur équivalent Docker est décrit dans docs/notes_rapport_L2.md.
+
+name: maintidoc
+
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.19.2
+    container_name: maintidoc-qdrant
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${QDRANT_PORT:-6333}:6333"   # API REST
+      - "127.0.0.1:${QDRANT_GRPC_PORT:-6334}:6334"  # API gRPC
+    volumes:
+      - qdrant_data:/qdrant/storage
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  postgres:
+    image: postgres:16.15-alpine
+    container_name: maintidoc-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-maintidoc}
+      POSTGRES_USER: ${POSTGRES_USER:-maintidoc}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant dans .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  minio:
+    # Image officielle figée ; sur une machine où elle n'est plus téléchargeable,
+    # définir MINIO_IMAGE dans .env (voir .env.example et README).
+    image: ${MINIO_IMAGE:-minio/minio:RELEASE.2025-09-07T16-13-09Z}
+    container_name: maintidoc-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-maintidoc}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD manquant dans .env}
+    ports:
+      - "127.0.0.1:${MINIO_PORT:-9000}:9000"          # API S3
+      - "127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001"  # console web
+    volumes:
+      - minio_data:/data
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  qdrant_data:
+  postgres_data:
+  minio_data:

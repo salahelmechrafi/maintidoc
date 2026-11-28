@@ -1,0 +1,16 @@
+Relevés après 1 heure
+
+
+   Grandeur                      Valeur relevée                Attendu
+
+    Pression refoulement               4,3 bar                        4 à 5 bar
+
+    Débit                         148 m³/h                      150 m³/h
+
+    Vibrations P1                       1,9 mm/s                 < 4,5 mm/s
+
+   Température palier              52 °C                   < 85 °C
+
+                                       Tableau 2.1 - Relevés
+
+Mise en service validée par : responsable maintenance (code R-01).

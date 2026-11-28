@@ -1,0 +1,58 @@
+Check-list de mise en service - POMPE-B-01 (PC-150)
+Date de mise en service : 2021-04-12. Formulaire rempli à la main puis scanné.
+No
+
+Contrôle
+
+OK
+
+Remarque
+
+1
+
+Socle scellé, boulons serrés
+
+a
+
+2
+
+Alignement S 0,08 mm
+
+[.
+
+0,06 mm
+
+3
+
+Sens de rotation vérifié
+
+E
+
+4
+
+Pompe amorcée (PROC-AMO-PC150)
+
+E
+
+5
+
+Roulements graissés
+
+D
+
+graisse d'origine
+
+6
+
+Protection accouplement en place
+
+a
+
+7
+
+Capteurs pression et température raccordés
+
+sonde palier livrée le
+2021-04-15
+
+Tableau 1.1 - Contrôles avant démarrage

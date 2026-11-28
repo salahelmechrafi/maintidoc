@@ -1,0 +1,8 @@
+Démarrage d'un CV-37 après un arrêt de plus de 3 mois
+1 Contrôler le niveau d'huile : vidanger si l'huile a plus d'un an.
+2 Verser 0,5 L d'huile FC-46 dans l'orifice d'aspiration de l'élément (filtre déposé).
+3 Tourner l'élément à la main de quelques tours (moteur'consigné).
+4 : Vérifier le sens de rotation par une impulsion (C04 si inversé).
+:
+5 Démarrer à vide 10 minutes, puis en charge.
+A Ne pas démarrer si la température du local est inférieure à 1 °C (code c11).

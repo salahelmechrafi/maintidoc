@@ -1,0 +1,14 @@
+Déroulement
+1 Dévisser le bouchon de remplissage (repère 4, figure 3.1 du manuel).
+2 Dévisser le bouchon de vidange (repère 7) et laisser s'écouler l'huile 10 minutes.
+3 Contrôler l'aspect de l'huile : particules métalliques ou aspect laiteux = ouvrir un ticket.
+4 Remonter le bouchon de vidange au couple de 25 N-m.
+5 Remplir avec de l'huile ISO VG 46 jusqu'au milieu du voyant de niveau.
+6 Déconsigner et redémarrer ; vérifier l'absence de fuite après 15 minutes.
+1 Volute
+4 Palier (huile)
+6 Moteur 11 kW
+3 Garniture mécanique
+7 Bouchon de vidaAggouplement
+2 Roue
+Figure 2.1 - Repères 4 (palier) et 7 (bouchon de vidange)

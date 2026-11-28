@@ -1,0 +1,12 @@
+Enregistrement
+
+Noter dans l'historique de l'équipement : date, heures de fonctionnement, quantité d'huile, aspect
+de l'huile, technicien (code).
+
+   Date       Équipement      Heures      Huile (L)    Aspect                Technicien
+
+
+
+                                    Tableau 3.1 - Fiche de relevé
+
+Huile usagée : bidon rouge « huiles usagées » du local déchets.

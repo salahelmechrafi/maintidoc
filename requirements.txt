@@ -1,0 +1,49 @@
+# MaintiDoc - dépendances Python (Python 3.11)
+# Installation : python -m pip install -r requirements.txt
+# PyTorch en version CPU (aucun GPU requis ; évite la version CUDA sous Linux)
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+# --- Extraction des PDF (imposé : PyMuPDF) ---
+pymupdf==2.1
+
+# --- Stockage ---
+qdrant-client==1.20.0
+psycopg[binary]==3.3.9
+minio==7.2.20
+
+# --- API et interface ---
+fastapi==0.162.5
+uvicorn==0.54.0
+python-multipart==0.0.33
+streamlit==1.67.0
+httpx==0.28.1
+
+# --- Modèles (embeddings texte BGE-M3, encodeur texte-image) ---
+torch==2.15.0
+transformers==5.22.2
+sentence-transformers==6.3.0
+open-clip-torch==4.2.2
+
+# --- OCR des documents scannés ---
+# Outil retenu après benchmark (scripts/benchmark_ocr.py, eval/benchmark_outils.csv)
+rapidocr==3.10.0
+# Outils comparés dans le benchmark (nécessaires pour le relancer) ; Tesseract demande
+# aussi le programme système (winget install UB-Mannheim.TesseractOCR) et fra.traineddata
+pytesseract==0.3.13
+python-doctr==1.1.0
+# Métriques CER / WER du benchmark
+jiwer==4.0.0
+# Figé : python-doctr 1.1.0 exige huggingface-hub < 2 (version installée par pip avec doctr)
+huggingface-hub==1.33.0
+
+# --- Données ---
+numpy==2.4.6
+pandas==3.1.1
+pillow==13.0.0
+
+# --- Utilitaires ---
+pyyaml==6.0.3
+python-dotenv==1.2.4
+
+# --- Tests ---
+pytest==9.2.0

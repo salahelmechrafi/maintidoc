@@ -1,0 +1,22 @@
+Procédure de vidange de l'huile palier - pompe PC-80
+(version 1)
+Réf. PROC-VID-PC80 v1 - juin 2023
+Élément
+Valeur
+Équipements
+POMPE-A-01, POMPE-A-02
+Durée
+30 min
+Huile
+ISO VG 46, 0,6 L
+Couple bouchon de vidange
+25 N-m
+Joint
+réutilisable si intact
+Périodicité
+4 000 h
+Tableau 1.1 - Données de la procédure
+Préparation
+1 Arrêter la pompe et consigner selon FS-CONS-01.
+2 Laisser refroidir le palier sous 40 °C.
+3 Préparer un bac de récupération de 2 L et des chiffons. .

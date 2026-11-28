@@ -1,6 +1,7 @@
 # secrets
 .env
 .env.*
+!.env.example
 *.pem
 *.key
 secrets/
@@ -25,3 +26,8 @@ mlruns/
 *.log
 *.toc
 *.out
+# sorties d'ingestion (régénérées par scripts/ingest.py)
+data/*
+!data/.gitkeep
+# tests / outils
+.pytest_cache/

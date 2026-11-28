@@ -1,0 +1,16 @@
+Relevés
+
+Grandeur
+Température sortie élément après 30 min
+Pression
+
+Ap séparateur
+
+Valeur attendue
+
+75 à 95 °C
+
+7,5 bar en fin de charge
+< 0,5 bar
+
+Tableau 2.1 - Relevés à effectuer

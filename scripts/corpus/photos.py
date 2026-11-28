@@ -4,8 +4,10 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 import figures as FG
 
-FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-FONTR = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+from refs_polices import DOSSIER_DEJAVU   # chemin portable Linux / Windows
+
+FONT = DOSSIER_DEJAVU + "DejaVuSans-Bold.ttf"
+FONTR = DOSSIER_DEJAVU + "DejaVuSans.ttf"
 
 
 def _coeffs(src, dst):
