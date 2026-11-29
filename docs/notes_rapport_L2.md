@@ -256,3 +256,136 @@ Résultat sur les 3 scans : les 7 visuels de l'inventaire sont retrouvés (6 tab
 
 **Ingestion complète finale** (`--reset`) : 275 éléments (88 textes, 53 tableaux, 24 figures, 6 photos,
 104 pages) en 107 s. Cohérence avec l'inventaire : 42 OK, 2 écarts (les 2 sommaires), 0 erreur.
+
+## Benchmark des encodeurs texte-image (étape 6a)
+
+Script : `python scripts/benchmark_encodeurs.py`. Requêtes : `eval/benchmark_encodeurs_requetes.csv`.
+Ce jeu de 24 requêtes est **distinct** des 20 questions de l'évaluation.
+
+L'index de test contient 30 images (24 figures et 6 photos), encodées à partir de l'image seule, sans
+légende. Il y a 20 requêtes texte en français, qui décrivent ce qu'on voit, et 4 requêtes photo → figure.
+Une requête est réussie si l'un des éléments attendus apparaît : plusieurs figures du corpus sont des
+doublons visuels (circuit air/huile ×3, vue éclatée ×3, compresseur à piston ×2).
+
+| Modèle | Texte FR → image, top 5 | MRR@10 texte | Photo → figure | Panneaux (difficiles) | Encodage des 30 images | RAM (pic) | Licence | Décision |
+|---|---|---|---|---|---|---|---|---|
+| CLIP-multilingue (clip-ViT-B-32-multilingual-v1) | 13/20 | 0,35 | 4/4 | 40 % | 5,3 s | 1,7 Go | Apache 2.0 / MIT | Écarté |
+| SigLIP2 base patch16-256 | 12/20 | **0,56** | 3/4 | 20 % | 25,9 s | 2,3 Go | Apache 2.0 | Écarté |
+| **OpenCLIP XLM-R ViT-B/32 (LAION-5B)** | **15/20** | 0,51 | 3/4 | **60 %** | 7,4 s | 3,5 Go | MIT | **Retenu** |
+
+Justification du choix : Recall@5 est la métrique des consignes. Les panneaux de commande sont presque
+identiques d'un équipement à l'autre (PC-80, PC-150, CV-37, CP-11), et la confusion pompe/compresseur
+est le risque principal du projet ; c'est précisément là qu'OpenCLIP XLM-R est le meilleur.
+
+Le pic de 3,5 Go se produit pendant le chargement des poids. Une fois le modèle chargé, le processus
+d'indexation occupe 1,9 Go. Pour cette raison, l'indexation libère BGE-M3 avant de charger OpenCLIP.
+
+Modèle écarté : jina-clip-v2, dont la licence CC BY-NC n'autorise pas l'usage commercial.
+
+## Indexation (étapes 6b et 6c)
+
+- `maintidoc_texte` : BGE-M3, 1 024 dimensions, cosinus. 171 points (88 textes, 53 tableaux,
+  24 figures via leur légende et leurs étiquettes, 6 photos via leur titre). Les pages ne sont pas
+  indexées en texte, pour éviter les doublons avec les passages.
+- `maintidoc_images` : OpenCLIP XLM-R, 512 dimensions, cosinus. 30 points (24 figures, 6 photos).
+- Charge utile de chaque point : `element_id`, `document_id`, `version`, `page`, `type_element`, `label`,
+  `section`, `famille`, `equipement_id`, `groupes_acces`, `image_key`, `page_key`, `source_texte` et un extrait.
+  Des index `keyword` sont créés sur `groupes_acces`, `document_id`, `type_element`, `famille` et
+  `equipement_id`, ainsi qu'un index `integer` sur `page`.
+- Identifiant de point : UUID v5 calculé à partir de `element_id`. Il est stable, donc réindexer ne crée pas de doublons.
+- Temps mesurés : encodage BGE-M3 de 348 s pour 171 éléments sur CPU (2 cœurs) ; encodage OpenCLIP de 7 s.
+
+Problème rencontré : **disque presque plein** (120 Mo libres) après le téléchargement des modèles,
+ce qui a provoqué une erreur de mémoire au chargement du second modèle. Sous Windows, le fichier
+d'échange a besoin de place sur le disque. J'ai libéré 4,1 Go dans des caches re-téléchargeables :
+le cache pip et les 2 encodeurs écartés au benchmark.
+
+## Recherche multimodale (partie 2.3)
+
+`src/recherche/moteur.py` enchaîne :
+- une recherche textuelle (BGE-M3, 20 candidats) ;
+- une recherche visuelle à partir de la question (OpenCLIP texte, 5 candidats) ;
+- une recherche par photo (OpenCLIP image, 5 candidats) ;
+- une **fusion RRF** (k = 60), puis le top 5.
+
+La RRF n'utilise que les rangs : elle ne suppose pas que les cosinus de BGE-M3 et d'OpenCLIP soient comparables.
+
+Correction faite pendant les tests : au départ, la liste visuelle avait 20 candidats, soit presque
+toutes les 30 images de l'index. Chaque figure recevait alors un bonus RRF et passait devant les
+passages de texte pertinents (le tableau 6.1, premier en recherche textuelle, sortait du top 5).
+Les listes visuelle et photo sont donc limitées à 5 candidats.
+
+Accès : `POST /search` (FastAPI) et page Streamlit. Le premier appel prend 1 à 2 minutes (chargement
+des modèles sur CPU), les suivants de 2 à 10 secondes.
+
+## Contrôle d'accès (partie 2.4)
+
+- 3 utilisateurs fictifs dans `config/utilisateurs.yaml` : `tech_pompes`, `tech_compresseurs`, `resp_maintenance`.
+- **Filtre avant la recherche** : un `Filter(groupes_acces MatchAny groupes_utilisateur)` est passé à
+  `query_points`. Qdrant ne parcourt que les points autorisés, grâce à l'index de charge utile.
+- **Ouverture protégée** : `verifier_acces_fichier` vérifie les groupes dans PostgreSQL **avant** de lire
+  dans MinIO, pour les pages, figures, photos et PDF. L'API répond 403 en cas de refus, et 401 pour un
+  utilisateur inconnu. Le refus est le comportement par défaut (clé inconnue, groupes vides).
+- **18 tests pytest, tous réussis** (`tests/test_acces.py`, 2 min 29 s) :
+  - filtre exhaustif : pour 3 utilisateurs et 2 collections, le nombre de points autorisés par Qdrant
+    est égal au nombre d'éléments autorisés calculé dans PostgreSQL ;
+  - 3 questions qui ciblent un document interdit (séparateur du CV-37 pour `tech_pompes`, voyant de la
+    PC-80 avec photo pour `tech_compresseurs`, plan préventif pour les techniciens) ne le font jamais
+    apparaître, et le contrôle positif montre que l'utilisateur autorisé, lui, le trouve ;
+  - ouverture refusée pour une page, une figure, une photo et un PDF, directement et via l'API.
+
+## Évaluation (partie 2.5 et bonus)
+
+Jeu de test `eval/questions_test.csv` : 20 questions, dont 6 avec photo (`eval/photos/`), 5 ambiguës ou
+contradictoires (Q04, Q05, Q07 à Q11) et 3 questions d'accès (Q06, Q19, Q20).
+
+Les photos des questions sont dérivées des photos du corpus (recadrage, rotation, luminosité, contraste)
+pour simuler une nouvelle prise de vue. Limite : elles restent proches des photos indexées, donc la
+recherche par photo est plus facile ici que sur le terrain.
+
+| Configuration | Recall@5 | MRR@10 | Questions d'accès respectées |
+|---|---|---|---|
+| texte seul | 0,94 (16/17) | **0,773** | 3/3 |
+| texte + images (RRF) | 0,94 (16/17) | 0,642 | 3/3 |
+
+Lecture des résultats : la fusion **n'améliore pas** le score global sur ce jeu.
+- Elle aide quand l'image porte l'information : Q03, photo de la plaque, passe du rang 5 au rang 3.
+- Elle **ajoute du bruit** sur les questions purement textuelles : Q07, Q10, Q14 et Q18 perdent un rang.
+
+Les paramètres n'ont **pas** été réglés sur ces 20 questions, pour éviter le sur-apprentissage sur le
+jeu de test ; les pistes ci-dessous sont à tester en semaine 5 sur un jeu distinct.
+
+### Analyse de 3 échecs
+
+1. **Q17**, « Quel couple de serrage appliquer à la culasse du compresseur à piston CP-11 ? »
+   (`tech_compresseurs`). Le passage attendu est `guide_compresseur_piston_en p.2`.
+   - Résultat : rang 9 en texte seul, absent du top 10 en texte + images. Le top 5 ne contient que des
+     pages du manuel français `manuel_compresseur_p`.
+   - Cause probable : la question est en français et la réponse est dans un guide **en anglais**
+     (« cylinder head… 40 N·m »). Le manuel français répète « CP-11 » à chaque page et l'emporte sur la
+     sémantique. Le passage anglais ne contient pas le mot « CP-11 » dans son texte.
+   - Piste de correction : ajouter au texte indexé le modèle d'équipement et la langue (métadonnées de
+     l'inventaire), ou utiliser la partie lexicale de BGE-M3 en recherche hybride (veille).
+
+2. **Q10**, « bruit de gravier et voyant orange : A06 ou A09 ? » (`tech_pompes`), en configuration texte + images.
+   - Résultat : `proc_alignement_pompes p.1` (figure du comparateur) passe en tête, et le guide attendu
+     tombe au rang 2. En texte seul, il était au rang 1.
+   - Cause probable : la question n'est pas visuelle, mais la recherche visuelle renvoie quand même
+     ses 5 images les plus proches. Une figure peu pertinente gagne un bonus RRF.
+   - Piste de correction : pondérer la liste visuelle (RRF pondérée), imposer un seuil de similarité
+     OpenCLIP, ou n'activer la recherche visuelle que pour les questions qui demandent un schéma ou une
+     image (routage selon l'intention, prévu avec l'agent en semaine 4).
+
+3. **Q05**, photo floue du panneau PC-150, « Quel voyant est allumé sur cette pompe ? » (`tech_pompes`),
+   en configuration texte + images.
+   - Résultat : la figure d'alignement et le schéma électrique sont en tête ; le panneau attendu
+     (`manuel_pompe_b p.3`) est au rang 4, contre le rang 3 en texte seul.
+   - Cause probable : le flou détruit les détails qui distinguent les panneaux. L'encodeur visuel
+     renvoie alors des schémas proches par la seule mise en page, et ses résultats sont fusionnés sans
+     tenir compte de leur faible similarité.
+   - Piste de correction : détecter une photo floue (variance du laplacien) et demander une nouvelle
+     photo, comme le prévoit l'inventaire. Pondérer la liste photo par sa similarité.
+
+Autre observation, utile pour la semaine 3 : pour Q07 en texte + images, la figure de la **v1 obsolète**
+de la procédure de vidange arrive en tête. La v1 et la v2 partagent la même figure. La génération devra
+donc privilégier la version en vigueur (champ `version`) et signaler la contradiction.
