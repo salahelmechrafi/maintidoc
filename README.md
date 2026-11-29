@@ -101,10 +101,16 @@ consultables, avec contrôle d'accès, via l'API.
 
 ## 3. Recherche
 
+> **Toujours utiliser le Python du `.venv`.** Si `uvicorn` ou `streamlit` sont aussi installés dans un
+> Python global, la commande nue lance ce Python-là, qui n'a pas les bibliothèques du projet
+> (`ModuleNotFoundError: No module named 'qdrant_client'`). Lancer donc avec `python -m`, dans un
+> terminal où `.venv` est activé (le prompt affiche `(.venv)`), ou avec le chemin complet :
+> `.\.venv\Scripts\python.exe -m uvicorn …` sous Windows.
+
 **API** (FastAPI) :
 
 ```bash
-uvicorn src.api.main:app --port 8000
+python -m uvicorn src.api.main:app --port 8000
 ```
 
 | Méthode | Chemin | Rôle |
@@ -124,7 +130,7 @@ curl -X POST http://127.0.0.1:8000/search -H "X-Utilisateur: tech_compresseurs" 
 **Page de test** (Streamlit, l'API doit tourner) :
 
 ```bash
-streamlit run src/ui/app.py
+python -m streamlit run src/ui/app.py
 ```
 
 Chaîne de recherche (`src/recherche/moteur.py`) :

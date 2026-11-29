@@ -1,7 +1,7 @@
 """API FastAPI de MaintiDoc (livrable 2).
 
 Lancement (depuis la racine du dépôt, services Docker démarrés) :
-    uvicorn src.api.main:app --port 8000
+    python -m uvicorn src.api.main:app --port 8000   (Python du .venv)
 
 Points d'entrée :
   GET  /sante                                   état de l'API

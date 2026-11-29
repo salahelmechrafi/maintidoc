@@ -1,7 +1,7 @@
 """Page de test Streamlit de MaintiDoc (livrable 2).
 
 Lancement (l'API doit tourner sur le port 8000) :
-    streamlit run src/ui/app.py
+    python -m streamlit run src/ui/app.py   (Python du .venv)
 
 La page appelle UNIQUEMENT l'API (jamais Qdrant, PostgreSQL ou MinIO directement) :
 les miniatures et les pages passent par /fichiers et /documents/.../pages, donc par le
@@ -38,7 +38,7 @@ def entete(uid: str) -> dict:
 try:
     liste = utilisateurs()
 except httpx.HTTPError:
-    st.error(f"API injoignable sur {API}. Lancer : uvicorn src.api.main:app --port 8000")
+    st.error(f"API injoignable sur {API}. Lancer : python -m uvicorn src.api.main:app --port 8000")
     st.stop()
 
 # --- Barre latérale : utilisateur et configuration ---
