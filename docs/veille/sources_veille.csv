@@ -1,14 +1,14 @@
 source_id,titre,auteur_ou_organisation,type,date_publication,url,themes,consulte_le,verifie_par
-S1,Filtering,Qdrant,documentation,2026-11,https://qdrant.tech/documentation/concepts/filtering/,metadonnees_acces,2026-11-29,
-S2,Indexing (payload index),Qdrant,documentation,2026-11,https://qdrant.tech/documentation/concepts/indexing/,metadonnees_acces,2026-11-29,
-S3,Hybrid Queries,Qdrant,documentation,2026-11,https://qdrant.tech/documentation/concepts/hybrid-queries/,recherche_hybride,2026-11-29,
-S4,M3-Embedding: Multi-Linguality Multi-Functionality Multi-Granularity Text Embeddings Through Self-Knowledge Distillation,Chen J. Xiao S. Zhang P. et al. (BAAI),article,2024-02,https://arxiv.org/abs/2402.03216,recherche_hybride ; decoupage,2026-11-29,
-S5,Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods,Cormack G. Clarke C. Büttcher S. (SIGIR 2009),article,2009-07,https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf,recherche_hybride,2026-11-29,
-S6,Contextual retrieval in AI systems,Anthropic,blog_technique,2024-09,https://www.anthropic.com/news/contextual-retrieval,decoupage,2026-11-29,
-S7,Chunking Strategies for LLM Applications,Pinecone,blog_technique,à vérifier,https://www.pinecone.io/learn/chunking-strategies/,decoupage,2026-11-29,
-S8,OpenCLIP (dépôt et documentation),LAION / ML Foundations,documentation,2026-11,https://github.com/mlfoundations/open_clip,recherche_multimodale,2026-11-29,
-S9,Reproducible scaling laws for contrastive language-image learning,Cherti M. Beaumont R. Wightman R. et al. (CVPR 2023),article,2022-12,https://arxiv.org/abs/2212.07143,recherche_multimodale,2026-11-29,
-S10,SigLIP 2: Multilingual Vision-Language Encoders with Improved Semantic Understanding Localization and Dense Features,Tschannen M. Gritsenko A. Wang X. et al. (Google DeepMind),article,2025-02,https://arxiv.org/abs/2502.14786,recherche_multimodale,2026-11-29,
-S11,ColPali: Efficient Document Retrieval with Vision Language Models,Faysse M. Sibille H. Wu T. et al.,article,2024-06,https://arxiv.org/abs/2407.01449,recherche_multimodale,2026-11-29,
-S12,Ragas documentation,Ragas (Exploding Gradients),documentation,2026-11,https://docs.ragas.io/en/stable/,evaluation,2026-11-29,
-S13,RapidOCR (dépôt et documentation),RapidAI,documentation,2026-10,https://github.com/RapidAI/RapidOCR,decoupage ; evaluation,2026-11-29,
+S1,Filtering,Qdrant,documentation,2026-11,https://qdrant.tech/documentation/concepts/filtering/,metadonnees_acces,2026-11-29,Salah
+S2,Indexing (payload index),Qdrant,documentation,2026-11,https://qdrant.tech/documentation/concepts/indexing/,metadonnees_acces,2026-11-29,Adam
+S3,Hybrid Queries,Qdrant,documentation,2026-11,https://qdrant.tech/documentation/concepts/hybrid-queries/,recherche_hybride,2026-11-29,Salah
+S4,M3-Embedding: Multi-Linguality Multi-Functionality Multi-Granularity Text Embeddings Through Self-Knowledge Distillation,Chen J. Xiao S. Zhang P. et al. (BAAI),article,2024-02,https://arxiv.org/abs/2402.03216,recherche_hybride ; decoupage,2026-11-29,Adam
+S5,Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods,Cormack G. Clarke C. Büttcher S. (SIGIR 2009),article,2009-07,https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf,recherche_hybride,2026-11-29,Salah
+S6,Contextual retrieval in AI systems,Anthropic,blog_technique,2024-09,https://www.anthropic.com/news/contextual-retrieval,decoupage,2026-11-29,Adam
+S7,Chunking Strategies for LLM Applications,Pinecone,blog_technique,2025-06,https://www.pinecone.io/learn/chunking-strategies/,decoupage,2026-11-29,Salah
+S8,OpenCLIP (dépôt et documentation),LAION / ML Foundations,documentation,2026-11,https://github.com/mlfoundations/open_clip,recherche_multimodale,2026-11-29,Adam
+S9,Reproducible scaling laws for contrastive language-image learning,Cherti M. Beaumont R. Wightman R. et al. (CVPR 2023),article,2022-12,https://arxiv.org/abs/2212.07143,recherche_multimodale,2026-11-29,Salah
+S10,SigLIP 2: Multilingual Vision-Language Encoders with Improved Semantic Understanding Localization and Dense Features,Tschannen M. Gritsenko A. Wang X. et al. (Google DeepMind),article,2025-02,https://arxiv.org/abs/2502.14786,recherche_multimodale,2026-11-29,Adam
+S11,ColPali: Efficient Document Retrieval with Vision Language Models,Faysse M. Sibille H. Wu T. et al.,article,2024-06,https://arxiv.org/abs/2407.01449,recherche_multimodale,2026-11-29,Salah
+S12,Ragas documentation,Ragas (Exploding Gradients),documentation,2026-11,https://docs.ragas.io/en/stable/,evaluation,2026-11-29,Adam
+S13,RapidOCR (dépôt et documentation),RapidAI,documentation,2026-10,https://github.com/RapidAI/RapidOCR,decoupage ; evaluation,2026-11-29,Salah
