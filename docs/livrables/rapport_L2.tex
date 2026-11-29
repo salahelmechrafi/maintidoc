@@ -1,9 +1,16 @@
 \documentclass[11pt,a4paper]{article}
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
+\usepackage{iftex}
+% XeTeX/LuaTeX (Tectonic) : polices Unicode ; pdfLaTeX (Overleaf) : encodage T1
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
 \usepackage{textcomp}
 \usepackage[a4paper,margin=2.1cm,headheight=14pt]{geometry}
+\usepackage{float}
 \usepackage{xcolor,graphicx,booktabs,longtable,tabularx,array,enumitem,fancyhdr,titlesec,hyperref,makecell}
 \usepackage[most]{tcolorbox}
 \definecolor{navy}{HTML}{1B3A5C}
@@ -22,8 +29,8 @@
 \fancyhead[R]{\small\color{navy} ELMECHRAFI-GHZAOUNI}
 \fancyfoot[C]{\small \thepage}
 \renewcommand{\headrulewidth}{0.4pt}
-\newtcolorbox{idee}[1][]{colback=light,colframe=navy,fonttitle=\bfseries,title=#1,boxrule=0.6pt,arc=2pt,left=5pt,right=5pt,top=3pt,bottom=3pt}
-\newtcolorbox{alerte}[1][]{colback=gold!12,colframe=gold!85!black,fonttitle=\bfseries\color{black},title=#1,boxrule=0.6pt,arc=2pt,left=5pt,right=5pt,top=3pt,bottom=3pt}
+\newtcolorbox{idee}[1][]{colback=light,colframe=navy,fonttitle=\bfseries,title={#1},boxrule=0.6pt,arc=2pt,left=5pt,right=5pt,top=3pt,bottom=3pt}
+\newtcolorbox{alerte}[1][]{colback=gold!12,colframe=gold!85!black,fonttitle=\bfseries\color{black},title={#1},boxrule=0.6pt,arc=2pt,left=5pt,right=5pt,top=3pt,bottom=3pt}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \setlength{\parskip}{3pt}
@@ -33,6 +40,7 @@
 \newcommand{\Nm}{N$\cdot$m}
 
 \begin{document}
+\sloppy   % les identifiants en \texttt (non coupables) ne débordent pas de la marge
 % ------------------------------------------------------------------ PAGE DE GARDE
 \begin{titlepage}
 \begin{tcolorbox}[colback=navy,colframe=navy,arc=0pt,left=14pt,top=16pt,bottom=16pt]
@@ -58,7 +66,7 @@
 
 \tableofcontents
 \vspace{6pt}
-\begin{idee}[Le livrable en un coup d'œil]
+\begin{idee}[{Le livrable en un coup d'\oe il}]
 \begin{itemize}
 \item \textbf{Ingestion} : un seul script (\texttt{scripts/ingest.py}) transforme les 44 documents en \textbf{275 éléments} (88 passages, 53 tableaux, 24 figures, 6 photos, 104 pages), avec OCR des 3 scans et contrôle de cohérence avec l'inventaire (42 documents conformes, 2 écarts expliqués, 0 erreur).
 \item \textbf{Deux index Qdrant} : BGE-M3 pour le texte (171 points), OpenCLIP XLM-R pour les images (30 points), choisi par benchmark de 3 encodeurs.
@@ -118,7 +126,7 @@ Les 3 documents \texttt{pdf\_scanne} (7 pages) passent par \textbf{RapidOCR}, re
 \subsection{Métadonnées et stockage}
 Les métadonnées viennent de \texttt{inventaire.csv} et sont recopiées dans chaque élément : \texttt{document\_id}, version, page, identifiant de l'élément, type, \texttt{equipement\_id}, famille et groupes d'accès. Un document sans groupe d'accès est refusé à l'ingestion. Les métadonnées sont stockées dans PostgreSQL (tables \texttt{documents} et \texttt{elements}) et les fichiers (PDF, pages, figures, photos) dans MinIO. Relancer l'ingestion remplace les éléments sans créer de doublons. Un \textbf{contrôle de cohérence} compare l'inventaire et l'ingestion : 42 documents conformes, 2 écarts expliqués (les sommaires des deux manuels, détectés comme tableaux sans légende), 0 erreur sur les groupes d'accès et les fichiers.
 
-\begin{idee}[Exemple d'élément indexé (charge utile Qdrant, extrait abrégé)]
+\begin{idee}[{Exemple d'élément indexé (charge utile Qdrant, extrait abrégé)}]
 \small
 \texttt{element\_id}: \texttt{proc\_vidange\_pompe\_a\_v1\_p01\_tab\_1.1} \quad \texttt{type\_element}: tableau \quad \texttt{label}: Tableau 1.1\\
 \texttt{document\_id}: proc\_vidange\_pompe\_a\_v1 \quad \texttt{version}: v1 (2023-06) \quad \texttt{page}: 1 \quad \texttt{source\_texte}: ocr\\
@@ -225,20 +233,21 @@ Q05 -- Photo floue du panneau PC-150 (fusion) & Schémas sans rapport en tête ;
 \textbf{Observation pour la semaine 3.} Pour Q07, la figure de la procédure v1 \emph{obsolète} arrive en tête de la fusion (v1 et v2 partagent la même figure) : la génération devra privilégier la version en vigueur et signaler la contradiction (25~\Nm{} contre 35~\Nm{}).
 
 % ================================================================== 7
+\clearpage
 \section{Captures d'écran}
-\begin{figure}[h!]
+\begin{figure}[H]
 \centering
-\includegraphics[width=0.72\linewidth]{recherche_texte.png}
+\includegraphics[height=0.62\textheight]{recherche_texte.png}
 \caption{Recherche texte (\texttt{tech\_pompes}) : « Quel est le couple de serrage du bouchon de vidange de la pompe PC-80 ? ». Le manuel (p.~8, 35~\Nm) et la procédure v2 (p.~1) arrivent en tête ; la v1 obsolète (25~\Nm) apparaît au rang 3, ce qui illustre le cas contradictoire.}
 \end{figure}
 
-\begin{figure}[h!]
+\begin{figure}[H]
 \centering
-\includegraphics[width=0.66\linewidth]{recherche_photo.png}
-\caption{Recherche avec photo : question accompagnée d'une photo de panneau, résultats sourcés avec document, version, page, type d'élément et score.}
+\includegraphics[width=0.85\linewidth]{recherche_photo.png}
+\caption{Recherche avec photo en configuration texte + images (\texttt{tech\_compresseurs}, photo de l'écran du contrôleur). Les figures de panneaux CV-37 et CP-11 sont retrouvées avec leur miniature ; les rangs montrent la contribution de chaque liste fusionnée par RRF (texte, visuel, photo).}
 \end{figure}
 
-\begin{figure}[h!]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.9\linewidth]{acces_refuse.png}
 \caption{Accès refusé : \texttt{tech\_pompes} tente d'ouvrir la page 5 de \texttt{manuel\_compresseur\_v} ; l'API répond 403 sans transmettre la page.}
@@ -277,10 +286,10 @@ Les deux & Veille sur les bonnes pratiques RAG, analyse des échecs, rédaction 
 \addcontentsline{toc}{section}{Annexe -- Résultats par question}
 Rang du premier élément attendu dans les 10 premiers résultats (« -- » : absent). Questions d'accès : aucun résultat interdit dans les deux configurations.
 \begin{center}
-\small
+\footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{llllcc}
 \toprule
-\textbf{N°} & \textbf{Type} & \textbf{Utilisateur} & \textbf{Élément attendu (principal)} & \textbf{Texte} & \textbf{Texte + images}\\\midrule
+\textbf{N°} & \textbf{Type} & \textbf{Utilisateur} & \textbf{Élément attendu (principal)} & \textbf{Texte} & \textbf{\makecell{Texte +\\images}}\\\midrule
 Q01 & photo & tech\_pompes & manuel\_pompe\_a p.6 & 2 & 2\\
 Q02 & photo & tech\_compresseurs & manuel\_compresseur\_v p.5 & 2 & 3\\
 Q03 & photo & tech\_pompes & manuel\_pompe\_a p.3 & 5 & 3\\
