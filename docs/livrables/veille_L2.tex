@@ -1,0 +1,117 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{textcomp}
+\usepackage[a4paper,margin=1.9cm,headheight=14pt]{geometry}
+\usepackage{xcolor,booktabs,tabularx,array,enumitem,fancyhdr,titlesec,hyperref}
+\usepackage[most]{tcolorbox}
+\definecolor{navy}{HTML}{1B3A5C}
+\definecolor{gold}{HTML}{C9A227}
+\definecolor{light}{HTML}{EEF2F7}
+\hypersetup{colorlinks=true,linkcolor=navy,urlcolor=navy}
+\titleformat{\section}{\large\bfseries\color{navy}}{\thesection}{0.6em}{}[{\color{gold}\titlerule[1pt]}]
+\titleformat{\subsection}{\normalsize\bfseries\color{navy}}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+\setlist{itemsep=0pt,topsep=2pt}
+\renewcommand{\arraystretch}{1.12}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy} MaintiDoc -- Livrable 2 : veille sur les bonnes pratiques RAG}
+\fancyhead[R]{\small\color{navy} ELMECHRAFI-GHZAOUNI}
+\fancyfoot[C]{\small \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlength{\parskip}{2pt}
+\setlength{\parindent}{0pt}
+% Fiche : les quatre questions de la consigne
+\newcommand{\fiche}[4]{%
+\textbf{Problème résolu.} #1\par
+\textbf{Approches courantes.} #2\par
+\textbf{Avantages et limites.} #3\par
+\begin{tcolorbox}[colback=light,colframe=navy,boxrule=0.5pt,arc=2pt,left=4pt,right=4pt,top=2pt,bottom=2pt]
+\textbf{Ce que nous retenons pour MaintiDoc.} #4
+\end{tcolorbox}}
+\newcommand{\Nm}{N$\cdot$m}
+
+\begin{document}
+\begin{tcolorbox}[colback=navy,colframe=navy,arc=0pt,left=10pt,top=8pt,bottom=8pt]
+\color{white}{\Large\bfseries Veille sur les bonnes pratiques RAG multimodales}\\[2pt]
+{\small MaintiDoc -- Livrable 2 -- Équipe ELMECHRAFI-GHZAOUNI (Salah ELMECHRAFI, Adam GHZAOUNI) -- novembre 2026}
+\end{tcolorbox}
+
+\section{Méthode}
+\textbf{Questions posées.} Comment découper des manuels riches en tableaux et en figures ? Faut-il combiner plusieurs recherches, et comment fusionner leurs résultats ? Comment retrouver une figure à partir d'une question en français ou d'une photo ? Où appliquer le contrôle d'accès ? Comment évaluer la recherche sans se tromper soi-même ?
+\textbf{Outils.} Documentation officielle des outils (Qdrant, OpenCLIP, RapidOCR, Ragas), articles scientifiques (arXiv, SIGIR), blogs techniques d'éditeurs, moteur de recherche. Un assistant IA a proposé des pistes ; chaque source a été ouverte et lue, son titre, ses auteurs et sa date vérifiés.
+\textbf{Période.} Du 27 au 29 novembre 2026, en parallèle du développement : les décisions ont été confrontées à nos mesures (benchmarks OCR et encodeurs, évaluation sur 20 questions).
+
+\section{Fiches thématiques}
+\subsection{Découpage des documents}
+\fiche{Un passage trop long dilue le sens et rend la citation imprécise ; trop court, il perd son contexte (« serrer à 35 \Nm{} », mais quoi ?).}
+{Blocs de taille fixe avec chevauchement ; découpage récursif ; découpage selon la structure (titres, tableaux, figures) [S7] ; ajout d'un contexte à chaque passage avant l'indexation, ou \emph{contextual retrieval} [S6].}
+{La taille fixe est simple mais coupe tableaux et procédures. La structure respecte les unités de sens mais dépend de la qualité de l'extraction (à reconstruire pour les scans). Le contexte ajouté améliore la recherche [S6], au prix de textes un peu plus longs.}
+{Découpage \textbf{par section et par page} (une citation = une page, exigence de la semaine 3), plafond de 1\,000 caractères avec une phrase de chevauchement, tableaux et figures séparés, titre du document et de la section ajoutés au texte indexé (forme simple de [S6], sans appel à un modèle). Nos sections font 223 caractères en moyenne : la structure fixe la taille.}
+
+\subsection{Recherche hybride et fusion}
+\fiche{Les embeddings captent le sens mais ratent parfois les identifiants exacts (codes \texttt{A04}, références \texttt{PROC-VID-PC80}) ; les mots-clés font l'inverse.}
+{Vecteurs denses + creux (BM25, SPLADE, partie lexicale de BGE-M3 [S4]) ; fusion par Reciprocal Rank Fusion [S5] ou par scores normalisés ; fusion côté serveur dans Qdrant [S3].}
+{La RRF n'utilise que les rangs : elle fusionne des listes aux scores non comparables, sans réglage [S5]. Mais elle ignore l'écart de confiance entre listes : une liste peu pertinente ajoute du bruit (mesuré sur notre question Q10).}
+{\textbf{RRF ($k=60$) appliquée} pour fusionner les recherches texte, image et photo, dont les cosinus ne sont pas comparables. Recherche hybride dense + lexicale \textbf{reportée en semaine 5} : utile pour les codes d'alarme et pour notre échec Q17 (question française, document anglais).}
+
+\subsection{Recherche multimodale}
+\fiche{Une question en français (« le panneau avec le voyant orange ») ou une photo de terrain doit retrouver une figure ou un schéma.}
+{(1) Encodeur texte-image de type CLIP, images et textes dans le même espace [S8, S9, S10] ; (2) description des images par un modèle vision-langage puis recherche textuelle ; (3) recherche sur l'image de la page entière avec vecteurs multiples (ColPali [S11]).}
+{(1) léger et compatible avec la recherche par photo, mais peu de modèles multilingues et des confusions entre images proches ; (2) lisible mais coûteux, descriptions parfois fausses ; (3) excellents résultats sur les documents visuels [S11] mais modèle de plusieurs milliards de paramètres et GPU.}
+{\textbf{(1) appliquée} : benchmark de 3 encodeurs multilingues (CLIP multilingue, SigLIP2 [S10], OpenCLIP XLM-R [S8, S9]) ; OpenCLIP XLM-R retenu (15/20 requêtes françaises, 60\,\% sur les panneaux proches). Légendes et étiquettes OCR indexées en texte, ce qui couvre une partie de (2). \textbf{(3) reportée en semaine 5} (pas de GPU).}
+
+\subsection{Métadonnées et contrôle d'accès}
+\fiche{Un technicien ne doit jamais voir un document d'un autre groupe, même si sa question le cible.}
+{Post-filtrage des résultats ; filtrage pendant la recherche par un filtre de métadonnées passé au moteur vectoriel [S1] ; une collection par groupe.}
+{Le post-filtrage peut renvoyer moins de 5 résultats et fait circuler des données interdites. Avec un index de charge utile [S2], Qdrant filtre pendant le parcours du graphe HNSW [S1] : top 5 complet et uniquement autorisé. Une collection par groupe gère mal les documents partagés (notre fiche de consignation).}
+{\textbf{Filtre Qdrant sur \texttt{groupes\_acces} pendant la recherche} avec index de charge utile [S1, S2] ; métadonnées complètes de l'inventaire dans chaque point ; contrôle à l'ouverture des fichiers (PostgreSQL avant MinIO) ; 18 tests automatiques.}
+
+\subsection{Évaluation}
+\fiche{Sans mesure, on ne sait pas si un réglage améliore ou dégrade le système, et on finit par régler le système sur ses propres exemples.}
+{Métriques de recherche (Recall@k, MRR, nDCG) ; métriques de réponse comme la fidélité ou la pertinence (Ragas [S12]) ; jeux de questions écrits à la main ou générés.}
+{Recall@5 et MRR@10 sont simples et lisibles mais dépendent de la définition des éléments attendus. Ragas évalue des réponses, donc pas avant la semaine 3. Réutiliser le jeu de test pour régler les paramètres surestime la qualité.}
+{\textbf{Recall@5 et MRR@10} calculés par script sur 20 questions (6 avec photo, 5 ambiguës ou contradictoires, 3 d'accès) ; \textbf{jeux séparés} pour les benchmarks (24 requêtes pour les encodeurs) et pour l'évaluation, sans réglage sur les 20 questions. Ragas \textbf{reporté en semaine 5}.}
+
+\section{Tableau de synthèse}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{L{4.8cm}L{1.6cm}L{2.2cm}Y}
+\toprule
+\textbf{Bonne pratique} & \textbf{Sources} & \textbf{Décision} & \textbf{Justification pour MaintiDoc}\\\midrule
+Découper selon la structure plutôt qu'en blocs fixes & [S7] & Appliquée & Manuels en sections et tableaux numérotés (\texttt{decoupage.py})\\
+Ajouter le contexte (document, section) au passage indexé & [S6] & Appliquée & « 35 \Nm{} » reste compréhensible (champ \texttt{texte\_indexe})\\
+Fusionner des listes hétérogènes par RRF & [S5], [S3] & Appliquée & Cosinus BGE-M3 et OpenCLIP non comparables (\texttt{moteur.py})\\
+Recherche hybride dense + lexicale & [S4], [S3] & Reportée (S5) & Codes d'alarme, questions multilingues (échec Q17)\\
+Encodeur texte-image multilingue choisi par benchmark & [S8]--[S10] & Appliquée & OpenCLIP XLM-R : 15/20 en texte FR $\rightarrow$ image\\
+Recherche sur l'image de la page entière (ColPali) & [S11] & Reportée (S5) & Demande un GPU ; à tester avec un modèle réduit\\
+Filtrer par métadonnées pendant la recherche & [S1], [S2] & Appliquée & Aucun document interdit dans le top 5 ; 18 tests\\
+Recall@5 / MRR@10 sur un jeu non utilisé pour le réglage & [S12] & Appliquée & \texttt{evaluer\_recherche.py}, jeux séparés\\
+Évaluer les réponses générées (Ragas) & [S12] & Reportée (S5) & Pas de génération avant la semaine 3\\
+OCR local choisi par benchmark (CER, valeurs critiques) & [S13] & Appliquée & RapidOCR : CER 4,6\,\%, 33/34 valeurs critiques\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Sources}
+{\small
+\begin{enumerate}[label={[S\arabic*]},leftmargin=*,itemsep=1pt]
+\item Qdrant, \emph{Filtering}, documentation officielle. \url{https://qdrant.tech/documentation/concepts/filtering/}
+\item Qdrant, \emph{Indexing}, documentation officielle. \url{https://qdrant.tech/documentation/concepts/indexing/}
+\item Qdrant, \emph{Hybrid Queries}, documentation officielle. \url{https://qdrant.tech/documentation/concepts/hybrid-queries/}
+\item J. Chen, S. Xiao, P. Zhang et al. (BAAI), \emph{M3-Embedding: Multi-Linguality, Multi-Functionality, Multi-Granularity Text Embeddings Through Self-Knowledge Distillation}, 2024. \url{https://arxiv.org/abs/2402.03216}
+\item G. Cormack, C. Clarke, S. Büttcher, \emph{Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods}, SIGIR 2009. Texte fondateur de la RRF, qui justifie $k=60$. \url{https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf}
+\item Anthropic, \emph{Contextual retrieval in AI systems}, 2024. \url{https://www.anthropic.com/news/contextual-retrieval}
+\item Pinecone, \emph{Chunking Strategies for LLM Applications}. \url{https://www.pinecone.io/learn/chunking-strategies/}
+\item LAION / ML Foundations, \emph{OpenCLIP}, dépôt et documentation. \url{https://github.com/mlfoundations/open_clip}
+\item M. Cherti, R. Beaumont, R. Wightman et al., \emph{Reproducible scaling laws for contrastive language-image learning}, CVPR 2023 ; article de référence du modèle retenu. \url{https://arxiv.org/abs/2212.07143}
+\item M. Tschannen, A. Gritsenko, X. Wang et al. (Google DeepMind), \emph{SigLIP 2: Multilingual Vision-Language Encoders\dots}, 2025. \url{https://arxiv.org/abs/2502.14786}
+\item M. Faysse, H. Sibille, T. Wu et al., \emph{ColPali: Efficient Document Retrieval with Vision Language Models}, 2024. \url{https://arxiv.org/abs/2407.01449}
+\item Ragas, documentation officielle. \url{https://docs.ragas.io/en/stable/}
+\item RapidAI, \emph{RapidOCR}, dépôt et documentation. \url{https://github.com/RapidAI/RapidOCR}
+\end{enumerate}}
+\end{document}

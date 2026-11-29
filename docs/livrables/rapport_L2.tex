@@ -1,0 +1,307 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{textcomp}
+\usepackage[a4paper,margin=2.1cm,headheight=14pt]{geometry}
+\usepackage{xcolor,graphicx,booktabs,longtable,tabularx,array,enumitem,fancyhdr,titlesec,hyperref,makecell}
+\usepackage[most]{tcolorbox}
+\definecolor{navy}{HTML}{1B3A5C}
+\definecolor{gold}{HTML}{C9A227}
+\definecolor{light}{HTML}{EEF2F7}
+\hypersetup{colorlinks=true,linkcolor=navy,urlcolor=navy}
+\titleformat{\section}{\Large\bfseries\color{navy}}{\thesection}{0.6em}{}[{\color{gold}\titlerule[1.2pt]}]
+\titleformat{\subsection}{\large\bfseries\color{navy}}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{navy}}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{10pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{4pt}
+\setlist{itemsep=1pt,topsep=3pt}
+\renewcommand{\arraystretch}{1.18}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy} MaintiDoc -- Livrable 2 : RAG multimodal}
+\fancyhead[R]{\small\color{navy} ELMECHRAFI-GHZAOUNI}
+\fancyfoot[C]{\small \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\newtcolorbox{idee}[1][]{colback=light,colframe=navy,fonttitle=\bfseries,title=#1,boxrule=0.6pt,arc=2pt,left=5pt,right=5pt,top=3pt,bottom=3pt}
+\newtcolorbox{alerte}[1][]{colback=gold!12,colframe=gold!85!black,fonttitle=\bfseries\color{black},title=#1,boxrule=0.6pt,arc=2pt,left=5pt,right=5pt,top=3pt,bottom=3pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlength{\parskip}{3pt}
+\renewcommand{\contentsname}{Sommaire}\renewcommand{\figurename}{Figure}\renewcommand{\tablename}{Tableau}
+% Captures : dossier eval/captures du dépôt (ou dossier captures/ à côté du .tex sur Overleaf)
+\graphicspath{{../../eval/captures/}{captures/}}
+\newcommand{\Nm}{N$\cdot$m}
+
+\begin{document}
+% ------------------------------------------------------------------ PAGE DE GARDE
+\begin{titlepage}
+\begin{tcolorbox}[colback=navy,colframe=navy,arc=0pt,left=14pt,top=16pt,bottom=16pt]
+\color{white}{\large EMSI -- École Marocaine des Sciences de l'Ingénieur}\\[2pt]
+{\small Module IA générative multimodale -- 2026}
+\end{tcolorbox}
+\vspace{3cm}
+{\color{navy}\Huge\bfseries MaintiDoc}\\[6pt]
+{\Large Assistant documentaire multimodal et agentique pour la maintenance}\\[4pt]
+{\color{gold}\rule{\linewidth}{2pt}}\\[8pt]
+{\LARGE\bfseries Livrable 2 sur 6 : RAG multimodal}\\[4pt]
+{\large Ingestion, recherche et contrôle d'accès -- Semaine 2}
+\vfill
+\begin{tabular}{@{}ll}
+\textbf{Équipe} & ELMECHRAFI-GHZAOUNI \\
+\textbf{Membres} & Salah ELMECHRAFI, Adam GHZAOUNI \\
+\textbf{Enseignante} & Prof. Mariam CHERRABI \\
+\textbf{Dépôt} & \url{https://github.com/salahelmechrafi/maintidoc}, tag \texttt{v0.2-L2} \\
+\textbf{Date} & novembre 2026 \\
+\end{tabular}
+\vspace{1.5cm}
+\end{titlepage}
+
+\tableofcontents
+\vspace{6pt}
+\begin{idee}[Le livrable en un coup d'œil]
+\begin{itemize}
+\item \textbf{Ingestion} : un seul script (\texttt{scripts/ingest.py}) transforme les 44 documents en \textbf{275 éléments} (88 passages, 53 tableaux, 24 figures, 6 photos, 104 pages), avec OCR des 3 scans et contrôle de cohérence avec l'inventaire (42 documents conformes, 2 écarts expliqués, 0 erreur).
+\item \textbf{Deux index Qdrant} : BGE-M3 pour le texte (171 points), OpenCLIP XLM-R pour les images (30 points), choisi par benchmark de 3 encodeurs.
+\item \textbf{Recherche multimodale} : texte, image et photo, fusion RRF, top 5 sourcé (document, version, page, élément), via \texttt{POST /search} et une page Streamlit.
+\item \textbf{Contrôle d'accès} : filtre Qdrant appliqué pendant la recherche, ouverture des fichiers protégée, \textbf{18 tests automatiques réussis}.
+\item \textbf{Évaluation} : 20 questions ; Recall@5 = 0,94 dans les deux configurations, MRR@10 = 0,773 (texte seul) contre 0,642 (texte + images).
+\end{itemize}
+\end{idee}
+\newpage
+
+% ================================================================== 1
+\section{Rappel de l'architecture et écarts avec le livrable 1}
+L'architecture cible du livrable 1 est conservée : ingestion hors ligne, stockage (Qdrant, PostgreSQL, MinIO), recherche documentaire filtrée par les droits, API FastAPI et interface Streamlit. Le livrable 2 réalise les blocs \emph{ingestion}, \emph{stockage}, \emph{recherche documentaire} et le point de contrôle PC2 (filtre dans la requête vectorielle), ainsi que le contrôle à l'ouverture des fichiers. La génération par le modèle vision-langage arrive en semaine 3.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{L{3.2cm}L{3.8cm}Y}
+\toprule
+\textbf{Point} & \textbf{Prévu au livrable 1} & \textbf{Réalisé et justification}\\\midrule
+Matériel & GPU T4 via Colab ou Kaggle & \textbf{CPU uniquement} (i5-7300U, 8 Go de RAM). Les sessions Colab sont interruptibles et ne peuvent pas joindre les services locaux ; tous les modèles retenus tournent sur CPU (PyTorch CPU).\\
+OCR & Tesseract ou PaddleOCR, à préciser & \textbf{RapidOCR} (modèles PaddleOCR au format ONNX), choisi par benchmark de 3 outils (section~4.3).\\
+Encodeur texte-image & « encodeur CLIP » non précisé & \textbf{OpenCLIP XLM-R ViT-B/32}, choisi par benchmark de 3 modèles (section~4.2).\\
+API et interface & services sur nos portables & Qdrant, PostgreSQL et MinIO dans Docker Compose ; \textbf{API et Streamlit en local} (environnement virtuel). Une image avec PyTorch dépasserait 3 Go pour 8 Go de RAM. L'équivalent Docker (Dockerfile et services \texttt{api}, \texttt{ui}) est rédigé et prêt pour la semaine 6.\\
+Authentification & jeton & identifiant de l'utilisateur fictif dans l'en-tête \texttt{X-Utilisateur} ; utilisateur inconnu refusé (401). L'authentification réelle est reportée.\\
+Utilisateurs & \texttt{tech\_pompe\_01}, \texttt{tech\_comp\_01}, \texttt{resp\_maint\_01} & \texttt{tech\_pompes}, \texttt{tech\_compresseurs}, \texttt{resp\_maintenance} (noms alignés sur l'exemple des consignes), mêmes groupes.\\
+Tests d'accès & 20 tests & 18 tests automatiques (pytest) couvrant filtre, questions ciblées et ouverture de fichiers.\\
+Image MinIO & officielle & l'image officielle n'est plus publiée sur Docker Hub ; version officielle figée (\texttt{RELEASE.2025-09-07}) en cache, fork \texttt{pgsty/minio} documenté en repli (même logiciel).\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Corrections du corpus du livrable 1.} La figure « circuit air / huile » avait le haut d'un bloc coupé : la figure a été recadrée et les 3 PDF qui l'utilisent ont été régénérés (texte identique, vérifié page par page). Le script de génération du corpus fonctionne désormais aussi sous Windows. \texttt{inventaire.csv} n'a pas changé.
+
+% ================================================================== 2
+\section{Résumé de la veille}
+La veille (document séparé \texttt{L2\_MaintiDoc\_ELMECHRAFI-GHZAOUNI\_Veille.pdf}, 13 sources) a porté sur cinq thèmes : découpage, recherche hybride et fusion, recherche multimodale, métadonnées et contrôle d'accès, évaluation. Principales décisions :
+\begin{itemize}
+\item \textbf{Appliquées} : découpage selon la structure (section, page, tableau, figure) ; contexte (document et section) ajouté au texte indexé ; fusion RRF des listes texte, image et photo ; encodeur texte-image choisi par benchmark ; filtre d'accès dans la requête Qdrant avec index de charge utile ; Recall@5 et MRR@10 sur un jeu non utilisé pour le réglage ; OCR choisi par benchmark.
+\item \textbf{Reportées en semaine 5} : recherche hybride dense + lexicale (partie creuse de BGE-M3), recherche sur l'image de la page entière (type ColPali, qui demande un GPU), évaluation des réponses avec Ragas.
+\end{itemize}
+
+% ================================================================== 3
+\section{Ingestion}
+\subsection{Extraction et découpage}
+Les PDF sont lus avec PyMuPDF. L'analyse du corpus a montré une structure très régulière (titres en 14~pt gras, légendes « Figure X.Y - » et « Tableau X.Y - » sous chaque élément, en-tête et pied de page répétés), exploitée ainsi :
+\begin{itemize}
+\item en-têtes et pieds de page retirés ; titres détectés, la section courante suit le texte d'une page à l'autre ;
+\item \textbf{tableaux} détectés par PyMuPDF et convertis en Markdown ; le texte de chaque cellule est reconstruit à partir des mots, car l'extraction native collait certains mots (« Débitinsuffisant ») ;
+\item \textbf{figures} rattachées à leur légende, enregistrées en PNG (200~dpi) avec un lien vers leur page ;
+\item \textbf{pages} entières rendues en PNG (150~dpi) pour l'ouverture contrôlée et le modèle vision-langage.
+\end{itemize}
+
+\textbf{Taille des passages.} L'unité est la section, et un passage ne traverse jamais une page : chaque citation renvoie à une seule page, ce qu'exige la semaine 3. Une section de plus de 1\,000 caractères (environ 250 jetons) est recoupée entre deux paragraphes, avec une phrase de chevauchement. Le titre du document et de la section est ajouté en tête du texte indexé, pour qu'un passage comme « serrer à 35~\Nm{} » reste compréhensible seul. En pratique, les passages font de 52 à 844 caractères (223 en moyenne) : c'est la structure, et non la limite, qui fixe la taille.
+
+\subsection{OCR des documents scannés}
+Les 3 documents \texttt{pdf\_scanne} (7 pages) passent par \textbf{RapidOCR}, retenu par benchmark (section~4.3). Le texte OCR suit les \emph{mêmes} règles de découpage que les PDF texte : les lignes lues sont converties en titres (repérés par la largeur des caractères), paragraphes, légendes, tableaux (cellules d'une même rangée séparées par « | ») et figures (zone entre le texte et la légende, découpée dans le scan). Les \textbf{7 figures et tableaux} déclarés dans l'inventaire pour les scans sont retrouvés. Chaque élément issu d'un scan porte \texttt{source\_texte = "ocr"}.
+
+\subsection{Métadonnées et stockage}
+Les métadonnées viennent de \texttt{inventaire.csv} et sont recopiées dans chaque élément : \texttt{document\_id}, version, page, identifiant de l'élément, type, \texttt{equipement\_id}, famille et groupes d'accès. Un document sans groupe d'accès est refusé à l'ingestion. Les métadonnées sont stockées dans PostgreSQL (tables \texttt{documents} et \texttt{elements}) et les fichiers (PDF, pages, figures, photos) dans MinIO. Relancer l'ingestion remplace les éléments sans créer de doublons. Un \textbf{contrôle de cohérence} compare l'inventaire et l'ingestion : 42 documents conformes, 2 écarts expliqués (les sommaires des deux manuels, détectés comme tableaux sans légende), 0 erreur sur les groupes d'accès et les fichiers.
+
+\begin{idee}[Exemple d'élément indexé (charge utile Qdrant, extrait abrégé)]
+\small
+\texttt{element\_id}: \texttt{proc\_vidange\_pompe\_a\_v1\_p01\_tab\_1.1} \quad \texttt{type\_element}: tableau \quad \texttt{label}: Tableau 1.1\\
+\texttt{document\_id}: proc\_vidange\_pompe\_a\_v1 \quad \texttt{version}: v1 (2023-06) \quad \texttt{page}: 1 \quad \texttt{source\_texte}: ocr\\
+\texttt{equipement\_id}: [POMPE-A-01, POMPE-A-02] \quad \texttt{famille}: pompes\\
+\texttt{groupes\_acces}: [techniciens\_pompes, responsables]\\
+\texttt{page\_key}: pages/proc\_vidange\_pompe\_a\_v1/p01.png\\
+\texttt{extrait}: « Tableau 1.1 - Données de la procédure | Huile | ISO VG 46, 0,6 L | Couple bouchon de vidange | 25 N-m | \dots »
+\end{idee}
+
+% ================================================================== 4
+\section{Indexation et recherche}
+\subsection{Modèles et index}
+\begin{center}
+\begin{tabularx}{\linewidth}{L{3cm}L{4.6cm}Y}
+\toprule
+\textbf{Index Qdrant} & \textbf{Modèle} & \textbf{Contenu}\\\midrule
+\texttt{maintidoc\_texte} & BGE-M3 (imposé), 1\,024 dim., cosinus, révision figée & 171 points : passages, tableaux, figures (légende et étiquettes), photos (titre). Les pages ne sont pas indexées en texte, pour éviter les doublons.\\
+\texttt{maintidoc\_images} & OpenCLIP XLM-R ViT-B/32 (LAION-5B), 512 dim., cosinus & 30 points : 24 figures et 6 photos, encodées à partir de l'image.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Les métadonnées sont en charge utile, avec des index de filtrage sur \texttt{groupes\_acces}, \texttt{document\_id}, \texttt{type\_element}, \texttt{famille}, \texttt{equipement\_id} et \texttt{page}. Indexation complète sur CPU : 348~s pour BGE-M3, 7~s pour les images.
+
+\textbf{Chaîne de recherche} (\texttt{src/recherche/moteur.py}) : recherche textuelle (20 candidats), recherche visuelle à partir de la question (5 candidats), recherche par photo si une photo est fournie (5 candidats), puis fusion par \textbf{Reciprocal Rank Fusion} ($k = 60$). La RRF n'utilise que les rangs, ce qui convient car les scores de BGE-M3 et d'OpenCLIP ne sont pas comparables. Les listes visuelles sont limitées à 5 candidats : avec 20 candidats sur un index de 30 images, chaque figure recevait un bonus et passait devant les passages pertinents. Chaque résultat indique document, version, page, type, label, extrait ou miniature, et score.
+
+\subsection{Benchmark des encodeurs texte-image}
+Trois encodeurs multilingues ont été comparés dans les mêmes conditions (même machine, un processus par modèle) sur 24 requêtes dédiées, distinctes du jeu d'évaluation : 20 descriptions en français (« panneau de pompe avec le voyant rouge allumé ») et 4 photos de terrain vers les figures. Les images sont encodées sans leur légende.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{L{2.8cm}YL{1.5cm}L{2.6cm}L{1.3cm}L{1.6cm}L{1.3cm}}
+\toprule
+\textbf{Option} & \textbf{Qualité (texte FR $\rightarrow$ image, top 5)} & \textbf{Panneaux proches} & \textbf{Temps (30 images)} & \textbf{RAM} & \textbf{Licence} & \textbf{Décision}\\\midrule
+CLIP multilingue & 13/20 ; MRR 0,35 ; photo 4/4 & 40\,\% & 5,3~s & 1,7~Go & Apache 2.0 & Écarté\\
+SigLIP2 base & 12/20 ; MRR 0,56 ; photo 3/4 & 20\,\% & 25,9~s & 2,3~Go & Apache 2.0 & Écarté\\
+\textbf{OpenCLIP XLM-R} & \textbf{15/20} ; MRR 0,51 ; photo 3/4 & \textbf{60\,\%} & 7,4~s & 3,5~Go & MIT & \textbf{Retenu}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+OpenCLIP XLM-R a le meilleur Recall@5 et réussit le mieux sur les panneaux de commande presque identiques (PC-80, PC-150, CV-37, CP-11), qui représentent le principal risque de confusion du projet. Son pic de mémoire se produit au chargement ; une fois chargé, il occupe environ 1,9~Go.
+
+\subsection{Benchmark OCR}
+Trois outils locaux ont été comparés sur les 7 pages scannées, avec comme référence le texte des PDF propres avant numérisation. On mesure les taux d'erreur par caractère (CER) et par mot (WER), et le rappel des \emph{valeurs critiques} (codes d'alarme, valeurs avec unité, références).
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{L{2.6cm}YL{2.4cm}L{1.4cm}L{1.6cm}L{1.3cm}}
+\toprule
+\textbf{Option} & \textbf{Qualité} & \textbf{Temps (7 pages)} & \textbf{RAM} & \textbf{Licence} & \textbf{Décision}\\\midrule
+Tesseract 5.4 (fra) & CER 15,4\,\% ; WER 25,8\,\% ; valeurs 31/34 & 8~s & 161~Mo & Apache 2.0 & Écarté\\
+docTR 1.1 & CER 7,5\,\% ; WER 11,4\,\% ; valeurs 32/34 & 96~s (+22~s) & 1\,164~Mo & Apache 2.0 & Écarté\\
+\textbf{RapidOCR 3.10} & \textbf{CER 4,6\,\% ; WER 7,5\,\% ; valeurs 33/34} & 46~s (+2~s) & 496~Mo & Apache 2.0 & \textbf{Retenu}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Tesseract est le plus rapide mais a lu « 1,9~mm/s » comme « 19~mms » : la vibration est multipliée par 10, une erreur dangereuse en maintenance. RapidOCR est le plus précis et s'installe par \texttt{pip} seulement. Tous les résultats sont dans \texttt{benchmark\_outils.csv}.
+
+% ================================================================== 5
+\section{Contrôle d'accès}
+Trois utilisateurs fictifs sont définis dans \texttt{config/utilisateurs.yaml} : \texttt{tech\_pompes} (groupe \texttt{techniciens\_pompes}), \texttt{tech\_compresseurs} (\texttt{techniciens\_compresseurs}) et \texttt{resp\_maintenance} (\texttt{responsables}).
+\begin{itemize}
+\item \textbf{Filtrage avant la recherche.} Chaque requête Qdrant reçoit un filtre « au moins un groupe commun » sur \texttt{groupes\_acces}. Grâce à l'index de charge utile, Qdrant ne parcourt que les points autorisés : un document interdit n'est jamais candidat, même si la question le cible, et il ne prend pas de place dans le top 5.
+\item \textbf{Ouverture protégée.} Avant toute lecture dans MinIO, l'API vérifie dans PostgreSQL les groupes de l'élément ou du document qui porte le fichier (page, figure, photo ou PDF). Refus : 403 ; utilisateur inconnu : 401. Le refus est le comportement par défaut (fichier inconnu, groupes vides).
+\end{itemize}
+
+\textbf{Résultats des tests} (\texttt{pytest tests/}) : \textbf{18 tests, tous réussis}.
+\begin{itemize}
+\item Filtre exhaustif : pour chaque utilisateur et chaque collection, le nombre de points laissés par le filtre Qdrant est égal au nombre d'éléments autorisés calculé indépendamment dans PostgreSQL.
+\item Trois questions qui \emph{ciblent} un document interdit (séparateur du CV-37 pour \texttt{tech\_pompes} ; voyant de la PC-80 \emph{avec photo} pour \texttt{tech\_compresseurs} ; plan préventif pour les techniciens) ne le font jamais apparaître ; le contrôle positif montre que l'utilisateur autorisé le trouve.
+\item Ouverture refusée d'une page, d'une figure, d'une photo et d'un PDF interdits, directement et via l'API.
+\end{itemize}
+
+% ================================================================== 6
+\section{Résultats de l'évaluation}
+Le jeu \texttt{questions\_test.csv} contient 20 questions : 6 avec photo, 5 ambiguës ou contradictoires (dont les couples de serrage v1/v2 et les intervalles de vidange 2\,000~h/4\,000~h), et 3 questions d'accès. Les photos des questions sont de nouvelles prises de vue simulées (recadrage, rotation, luminosité) des photos du corpus. Les questions d'accès sont évaluées à part : aucun résultat interdit ne doit apparaître.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{L{4.2cm}YYY}
+\toprule
+\textbf{Configuration} & \textbf{Élément attendu dans le top 5} & \textbf{Recall@5} & \textbf{MRR@10}\\\midrule
+Texte seul & 16/17 & 0,94 & \textbf{0,773}\\
+Texte + images (RRF) & 16/17 & 0,94 & 0,642\\
+\midrule
+Questions d'accès respectées & \multicolumn{3}{l}{3/3 dans les deux configurations}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Le détail par question est en annexe. \textbf{Bonus} : Recall@5 et MRR@10 sont calculés par \texttt{scripts/evaluer\_recherche.py} pour les deux configurations.
+
+\textbf{Lecture.} La fusion avec les images n'améliore pas le score global. Elle aide quand l'image porte l'information (Q03, plaque signalétique : rang 5 $\rightarrow$ 3), mais ajoute du bruit sur les questions purement textuelles (Q07, Q10, Q14, Q18 perdent un rang). Aucun paramètre n'a été réglé sur ces 20 questions, pour ne pas surestimer la qualité ; les pistes sont à tester en semaine 5 sur un jeu distinct.
+
+\subsection*{Analyse de 3 échecs}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{L{3.4cm}L{3.2cm}YY}
+\toprule
+\textbf{Question} & \textbf{Résultat obtenu} & \textbf{Cause probable} & \textbf{Piste de correction}\\\midrule
+Q17 -- « Quel couple de serrage appliquer à la culasse du compresseur à piston CP-11 ? » & Rang 9 (texte seul), absent du top 10 (fusion) ; le top 5 ne contient que le manuel français & Question en français, réponse dans un guide en anglais (« cylinder head\dots 40 \Nm{} ») ; le manuel français répète « CP-11 » à chaque page & Ajouter modèle et langue au texte indexé ; recherche hybride avec la partie lexicale de BGE-M3\\
+Q10 -- « Bruit de gravier et voyant orange : A06 ou A09 ? » (fusion) & La figure d'alignement passe en tête ; le guide attendu tombe au rang 2 (rang 1 en texte seul) & La question n'est pas visuelle, mais la recherche visuelle apporte quand même ses 5 images les plus proches & RRF pondérée, seuil de similarité, ou recherche visuelle seulement si la question demande un schéma\\
+Q05 -- Photo floue du panneau PC-150 (fusion) & Schémas sans rapport en tête ; panneau attendu au rang 4 (rang 3 en texte seul) & Le flou efface les détails qui distinguent les panneaux ; les résultats visuels sont fusionnés malgré leur faible similarité & Détecter le flou et demander une nouvelle photo (comme le prévoit l'inventaire) ; pondérer la liste photo\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Observation pour la semaine 3.} Pour Q07, la figure de la procédure v1 \emph{obsolète} arrive en tête de la fusion (v1 et v2 partagent la même figure) : la génération devra privilégier la version en vigueur et signaler la contradiction (25~\Nm{} contre 35~\Nm{}).
+
+% ================================================================== 7
+\section{Captures d'écran}
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.72\linewidth]{recherche_texte.png}
+\caption{Recherche texte (\texttt{tech\_pompes}) : « Quel est le couple de serrage du bouchon de vidange de la pompe PC-80 ? ». Le manuel (p.~8, 35~\Nm) et la procédure v2 (p.~1) arrivent en tête ; la v1 obsolète (25~\Nm) apparaît au rang 3, ce qui illustre le cas contradictoire.}
+\end{figure}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.66\linewidth]{recherche_photo.png}
+\caption{Recherche avec photo : question accompagnée d'une photo de panneau, résultats sourcés avec document, version, page, type d'élément et score.}
+\end{figure}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.9\linewidth]{acces_refuse.png}
+\caption{Accès refusé : \texttt{tech\_pompes} tente d'ouvrir la page 5 de \texttt{manuel\_compresseur\_v} ; l'API répond 403 sans transmettre la page.}
+\end{figure}
+
+% ================================================================== 8
+\section{Difficultés rencontrées et répartition du travail}
+\subsection{Difficultés}
+\begin{itemize}
+\item \textbf{Machine sans GPU, 8 Go de RAM.} Modèles choisis pour le CPU, chargés l'un après l'autre à l'indexation ; encodage BGE-M3 de 348~s.
+\item \textbf{Disque saturé} par les modèles (120~Mo libres), provoquant une erreur de mémoire au chargement du second modèle : 4,1~Go libérés dans des caches re-téléchargeables.
+\item \textbf{Connexions lentes sous Windows} : \texttt{localhost} passait d'abord par IPv6 (2~s perdues par connexion) ; l'ingestion est passée de 147~s à 22~s avec \texttt{127.0.0.1}.
+\item \textbf{Image MinIO officielle retirée} de Docker Hub : version figée en cache et repli documenté.
+\item \textbf{Extraction des tableaux} : mots collés, légende incluse dans la zone d'un tableau, formulaire vide non détecté ; trois corrections ciblées.
+\item \textbf{Structure des scans} : la hauteur des boîtes OCR ne permettait pas de repérer les titres ; la largeur par caractère, si.
+\item \textbf{Fusion RRF} : bonus systématique aux figures avec une liste visuelle trop profonde, corrigé en la limitant à 5 candidats.
+\end{itemize}
+
+\subsection{Répartition du travail}
+Le travail a été réparti à parts égales, dans la continuité des rôles du livrable 1.
+\begin{center}
+\begin{tabularx}{\linewidth}{L{3.4cm}Yc}
+\toprule
+\textbf{Membre} & \textbf{Contributions} & \textbf{Part}\\\midrule
+Salah ELMECHRAFI & Ingestion (extraction PyMuPDF, découpage, métadonnées, cohérence avec l'inventaire) ; benchmark OCR et intégration de RapidOCR ; benchmark des encodeurs texte-image ; index Qdrant ; recherche multimodale et fusion RRF & 50\,\%\\
+Adam GHZAOUNI & Infrastructure Docker Compose et configuration ; contrôle d'accès et 18 tests ; API FastAPI et page Streamlit ; jeu de 20 questions, photos de test et script d'évaluation (Recall@5, MRR@10) ; README & 50\,\%\\
+Les deux & Veille sur les bonnes pratiques RAG, analyse des échecs, rédaction du rapport & --\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ================================================================== ANNEXE
+\newpage
+\appendix
+\section*{Annexe -- Résultats par question}
+\addcontentsline{toc}{section}{Annexe -- Résultats par question}
+Rang du premier élément attendu dans les 10 premiers résultats (« -- » : absent). Questions d'accès : aucun résultat interdit dans les deux configurations.
+\begin{center}
+\small
+\begin{tabular}{llllcc}
+\toprule
+\textbf{N°} & \textbf{Type} & \textbf{Utilisateur} & \textbf{Élément attendu (principal)} & \textbf{Texte} & \textbf{Texte + images}\\\midrule
+Q01 & photo & tech\_pompes & manuel\_pompe\_a p.6 & 2 & 2\\
+Q02 & photo & tech\_compresseurs & manuel\_compresseur\_v p.5 & 2 & 3\\
+Q03 & photo & tech\_pompes & manuel\_pompe\_a p.3 & 5 & 3\\
+Q04 & ambigu (photo) & tech\_compresseurs & manuel\_compresseur\_v p.5 & 2 & 2\\
+Q05 & ambigu (photo) & tech\_pompes & manuel\_pompe\_b p.3 & 3 & 4\\
+Q06 & accès (photo) & tech\_pompes & aucun (accès refusé) & ok & ok\\
+Q07 & contradictoire & tech\_pompes & proc\_vidange\_pompe\_a\_v2 p.1 & 1 & 2\\
+Q08 & contradictoire & tech\_pompes & proc\_vidange\_pompe\_a\_v2 p.1 & 1 & 1\\
+Q09 & contradictoire & resp\_maintenance & manuel\_compresseur\_v p.8 & 1 & 1\\
+Q10 & ambigu & tech\_pompes & guide\_diagnostic\_cavitation p.1 & 1 & 2\\
+Q11 & ambigu & tech\_pompes & codes\_alarme\_pompe\_b p.1 & 1 & 1\\
+Q12 & texte & tech\_pompes & proc\_amorcage\_pompe\_b p.1 & 1 & 1\\
+Q13 & texte & tech\_pompes & proc\_alignement\_pompes p.2 & 1 & 1\\
+Q14 & texte & tech\_pompes & proc\_garniture\_pompe\_a p.1 & 1 & 2\\
+Q15 & texte & tech\_compresseurs & proc\_separateur\_compresseur\_v p.2 & 1 & 1\\
+Q16 & texte & tech\_compresseurs & proc\_purge\_condensats p.2 & 1 & 1\\
+Q17 & texte & tech\_compresseurs & guide\_compresseur\_piston\_en p.2 & 9 & --\\
+Q18 & figure & tech\_compresseurs & schema\_electrique\_compresseur\_v p.1 & 1 & 2\\
+Q19 & accès & tech\_pompes & aucun (accès refusé) & ok & ok\\
+Q20 & accès & tech\_pompes & aucun (accès refusé) & ok & ok\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{document}
