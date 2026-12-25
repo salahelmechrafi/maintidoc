@@ -11,7 +11,7 @@ from pydantic import BaseModel
 
 from src.config import RACINE
 
-VERSIONS = {"planning": "v1", "visual_analysis": "v1", "answer": "v1", "evidence_check": "v1", "ticket_draft": "v1"}
+VERSIONS = {"planning": "v1", "visual_analysis": "v1", "answer": "v2", "evidence_check": "v1", "ticket_draft": "v1"}
 
 
 def decrire(schema: type[BaseModel]) -> str:

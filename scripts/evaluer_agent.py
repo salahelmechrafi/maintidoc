@@ -151,6 +151,9 @@ def main() -> int:
     if lignes and all(x["erreur"] == "modele_indisponible" or x["appels_modele"] == 0 for x in lignes):
         print("Modèle injoignable (VLM_BASE_URL) : aucun résultat n'est enregistré.")
         return 1
+    if pannes := [x["scenario_id"] for x in lignes if x["erreur"] == "modele_indisponible"]:
+        print(f"Le modèle n'a plus répondu pour {', '.join(pannes)} : les fichiers CSV ne sont pas modifiés. Relancer l'évaluation.")
+        return 1
     if a.scenarios:
         print("Exécution partielle : les fichiers CSV ne sont pas modifiés.")
         return 0

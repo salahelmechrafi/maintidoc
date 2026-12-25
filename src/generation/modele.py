@@ -31,9 +31,13 @@ class SortieNonConforme(Exception):
 
 
 def extraire_json(texte: str) -> str:
-    """Retire le texte autour de l'objet JSON (ex. bloc de code Markdown)."""
-    debut, fin = texte.find("{"), texte.rfind("}")
-    return texte[debut:fin + 1] if 0 <= debut < fin else texte
+    """Retire le texte autour de l'objet ou de la liste JSON (ex. bloc de code Markdown)."""
+    debuts = [i for i in (texte.find("{"), texte.find("[")) if i >= 0]
+    if not debuts:
+        return texte
+    debut = min(debuts)
+    fin = texte.rfind("}" if texte[debut] == "{" else "]")
+    return texte[debut:fin + 1] if debut < fin else texte
 
 
 class ModeleVL:

@@ -40,6 +40,8 @@ MESSAGES_ERREUR = {
     "erreur_interne": "Une erreur technique a interrompu la demande.",
 }
 _REPERES_PHOTO = re.compile(r"(?<![\w-])(?:[ABCP]\d{2}|(?:PC|CV|CP)-\d{2,3})(?![\w-])")
+_CODE_ALARME = re.compile(r"(?<![\w-])[ABC]\d{2}(?![\w-])")
+_VOYANT_ORANGE = re.compile(r"voyants?\b.{0,40}\borange|\borange\b.{0,40}\bvoyants?", re.IGNORECASE)
 _TICKET = re.compile(r"\b(?:cr[ée]e[rz]?|ouvr\w+|pr[ée]pare[rz]?|fai[st]\w*|r[ée]dige[rz]?)\b.{0,40}\bticket\b", re.IGNORECASE)
 _DEMANDE_TICKET = re.compile(r"\b(?:tickets?|bons? de travail|demandes? d.intervention)\b", re.IGNORECASE)
 _AMORCE_TICKET = re.compile(r"^\s*(?:\S+\s+){0,3}ticket\b(?:\s+de\s+maintenance)?\s*(?:pour|sur|concernant|:)?\s*", re.IGNORECASE)
@@ -245,6 +247,8 @@ def construire_graphe(corpus, modele, outils, checkpointer=None):
             r[champ] = nettoyer_reponse(r[champ]) if r[champ] else r[champ]
         for champ in ("observations_photo", "hypotheses", "uncertainties"):
             r[champ] = [nettoyer_reponse(x) for x in r[champ]]
+        if not etat.get("photo"):
+            r["observations_photo"] = []              # rien n'a été vu : le modèle a décrit une figure du corpus
         # 1. Contrôles par le code
         cites = [c["element_id"] for c in r["citations"]]
         gardees, rejetees = citations.verifier(r["citations"], sources, corpus.autorises(cites, u) if cites else set())
@@ -281,6 +285,13 @@ def construire_graphe(corpus, modele, outils, checkpointer=None):
                 r["uncertainties"].append("Une partie de la réponse n'est pas appuyée par une citation vérifiée.")
             if any(s["remplacee"] and s["element_id"] in {c["element_id"] for c in r["citations"]} for s in sources):
                 r["uncertainties"].append("Une source citée est une version remplacée : la version en vigueur fait foi.")
+        # 4. Règle du corpus : un voyant orange sans code lu ne suffit pas à identifier la cause
+        if r["status"] == "answered" and etat.get("photo"):
+            analyse = etat.get("analyse_photo") or {}
+            lus = [etat["question"], etat.get("texte_photo") or "", *analyse.get("textes_lus", []), *analyse.get("observations", [])]
+            if _VOYANT_ORANGE.search(etat["question"]) and not any(_CODE_ALARME.search(x) for x in lus):
+                r["status"] = "needs_clarification"
+                r["clarification_question"] = "Quel code d'alarme est affiché ? Un voyant orange seul ne permet pas d'identifier la cause."
         return {"reponse": r}
 
     @etape("preparer_ticket")

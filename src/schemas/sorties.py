@@ -35,6 +35,11 @@ class AnalyseVisuelle(BaseModel):
     textes_lus: Textes20 = Field(default_factory=list)
     equipement_probable: str | None = None
 
+    @field_validator("equipement_probable")
+    @classmethod
+    def _null_en_texte(cls, v: str | None) -> str | None:
+        return None if v is None or v.strip().lower() in ("", "null", "none") else v
+
 
 class Citation(BaseModel):
     document_id: str
@@ -53,6 +58,14 @@ class ReponseModele(BaseModel):
     uncertainties: Textes10 = Field(default_factory=list)
     clarification_question: str | None = None
 
+    @model_validator(mode="before")
+    @classmethod
+    def _question_seule(cls, v):
+        """Pour demander une précision, le modèle laisse souvent « answer » vide : la question sert de réponse."""
+        if isinstance(v, dict) and v.get("status") == "needs_clarification" and not v.get("answer"):
+            return {**v, "answer": v.get("clarification_question")}
+        return v
+
     @model_validator(mode="after")
     def _precision_obligatoire(self):
         if self.status == "needs_clarification" and not (self.clarification_question or "").strip():
@@ -67,6 +80,14 @@ class Verdict(BaseModel):
 
 class VerificationPreuves(BaseModel):
     verdicts: list[Verdict]
+
+    @model_validator(mode="before")
+    @classmethod
+    def _liste_seule(cls, v):
+        """Le modèle renvoie parfois la liste des verdicts sans l'objet qui l'entoure, ou l'objet dans une liste."""
+        if isinstance(v, list):
+            v = v[0] if len(v) == 1 and isinstance(v[0], dict) and "verdicts" in v[0] else {"verdicts": v}
+        return v
 
 
 class BrouillonTicket(BaseModel):

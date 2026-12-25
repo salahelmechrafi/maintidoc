@@ -11,7 +11,7 @@ from src.agent.corpus import preparer_photo
 from src.agent.service import ContenuModifie, DemandeInconnue
 from src.config import RACINE
 from src.generation.citations import absentes, valeurs
-from src.generation.modele import ModeleIndisponible
+from src.generation.modele import ModeleIndisponible, extraire_json
 from src.schemas.sorties import AnalyseVisuelle, BrouillonTicket, Citation, Plan, ReponseModele, Verdict, VerificationPreuves
 from tests.doublures import ModeleScripte
 
@@ -105,6 +105,18 @@ def test_photo_floue_demande_une_nouvelle_photo(agent):
     assert r["reponse"]["status"] == "needs_clarification" and r["reponse"]["clarification_question"] and modele.appels == []
 
 
+@pytest.mark.parametrize("texte_photo, statut", [("PC-80 H1 H2", "needs_clarification"), ("PC-80 H2 A04", "answered")])
+def test_voyant_orange_sans_code(agent, texte_photo, statut):
+    modele = ModeleScripte(ReponseModele=reponse(), AnalyseVisuelle=AnalyseVisuelle(lisible=True, observations=["voyant orange allumé"]))
+    r = agent(modele, COUPLE, texte_photo=texte_photo).lancer("Que signifie le voyant orange ?", "tech_pompes", photo("eval/photos/q01.jpg"))
+    assert r["reponse"]["status"] == statut and bool(r["reponse"]["clarification_question"]) == (statut == "needs_clarification")
+
+
+def test_observation_sans_photo_retiree(agent):
+    r = agent(ModeleScripte(ReponseModele=reponse(observations_photo=["Le voyant orange est allumé."])), COUPLE).lancer("Couple ?", "tech_pompes")
+    assert r["reponse"]["status"] == "answered" and r["reponse"]["observations_photo"] == []
+
+
 def test_equipement_lu_sur_la_photo(agent):
     modele = ModeleScripte(Plan=Plan(intention="historique", besoin_historique=True), ReponseModele=reponse(references_outils=["INT-2026-0171", "INT-0000-0000"]),
                            AnalyseVisuelle=AnalyseVisuelle(lisible=True, observations=["Plaque"], equipement_probable="POMPE-B-01"))
@@ -157,6 +169,18 @@ def test_sortie_toujours_non_conforme(agent):
     modele = ModeleScripte(ReponseModele='{"status": "answered"}')
     r = agent(modele, COUPLE).lancer("Couple ?", "tech_pompes")
     assert (r["erreur"], r["reponse"]["status"], modele.nb("ReponseModele")) == ("sortie_non_conforme", "abstained", 2)
+
+
+def test_variantes_json_acceptees():
+    """Formes réellement produites par Qwen2.5-VL-7B, sans contrainte de schéma côté serveur."""
+    verdicts = extraire_json('```json\n[{"numero": 1, "soutenue": true}, {"numero": 2, "soutenue": false}]\n```')
+    assert [v.soutenue for v in VerificationPreuves.model_validate_json(verdicts).verdicts] == [True, False]
+    assert VerificationPreuves.model_validate_json('[{"verdicts": [{"numero": 1, "soutenue": true}]}]').verdicts[0].soutenue
+    precision = ReponseModele.model_validate_json('{"status": "needs_clarification", "answer": null, "clarification_question": "Quel code ?"}')
+    assert precision.answer == "Quel code ?"
+    assert AnalyseVisuelle.model_validate_json('{"lisible": true, "equipement_probable": "null"}').equipement_probable is None
+    with pytest.raises(ValueError):
+        ReponseModele.model_validate_json('{"status": "answered", "answer": null}')
 
 
 def test_plan_non_conforme_remplace_par_des_regles(agent):
