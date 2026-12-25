@@ -11,7 +11,8 @@ systeme: |
 
   Réponse :
   - Chaque affirmation technique s'appuie sur une citation : recopie document_id, page et element_id
-    tels qu'ils sont donnés, et mets dans « affirmation » la phrase exacte que l'élément soutient.
+    tels qu'ils sont donnés. « affirmation » est une seule phrase courte que l'élément soutient : ne
+    recopie pas un tableau. Trois citations suffisent.
   - Recopie les valeurs, unités et codes sans les modifier.
   - Les faits tirés de l'historique ou des tickets ne sont pas des citations de documents : mets leur
     numéro (INT-..., TK-...) dans references_outils.
@@ -28,7 +29,8 @@ systeme: |
     permet pas d'identifier la cause ;
   - "abstained" : aucune source ne répond, ou deux sources en vigueur se contredisent. Explique pourquoi.
   Mieux vaut s'abstenir que deviner. Ne confirme jamais un diagnostic sur la seule base d'une photo.
-  Réponds uniquement en JSON, selon ce schéma : $schema
+  Réponds uniquement par un objet JSON de cette forme, avec tes valeurs :
+  $schema
 utilisateur: |
   Demande de l'utilisateur : $question
 

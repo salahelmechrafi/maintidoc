@@ -39,8 +39,10 @@ MESSAGES_ERREUR = {
     "sortie_non_conforme": "La réponse générée n'était pas exploitable. Elle n'est pas affichée.",
     "erreur_interne": "Une erreur technique a interrompu la demande.",
 }
-_CODES_PHOTO = re.compile(r"(?<![\w-])[ABCP]\d{2}(?![\w-])")
+_REPERES_PHOTO = re.compile(r"(?<![\w-])(?:[ABCP]\d{2}|(?:PC|CV|CP)-\d{2,3})(?![\w-])")
 _TICKET = re.compile(r"\b(?:cr[ée]e[rz]?|ouvr\w+|pr[ée]pare[rz]?|fai[st]\w*|r[ée]dige[rz]?)\b.{0,40}\bticket\b", re.IGNORECASE)
+_DEMANDE_TICKET = re.compile(r"\b(?:tickets?|bons? de travail|demandes? d.intervention)\b", re.IGNORECASE)
+_AMORCE_TICKET = re.compile(r"^\s*(?:\S+\s+){0,3}ticket\b(?:\s+de\s+maintenance)?\s*(?:pour|sur|concernant|:)?\s*", re.IGNORECASE)
 _HISTORIQUE = re.compile(r"\b(?:historique|interventions?|r[ée]cidive|d[ée]j[àa]|encore|derni[èe]re fois)\b", re.IGNORECASE)
 
 
@@ -110,6 +112,9 @@ def construire_graphe(corpus, modele, outils, checkpointer=None):
             plan = modele.generer("planning", Plan, budget, corriger=False, question=etat["question"] or "(photo seule)")
         except SortieNonConforme:
             plan = plan_par_regles(etat["question"])
+        if plan.intention == "ticket" and not _DEMANDE_TICKET.search(etat["question"]):
+            # Un ticket n'est préparé que si l'utilisateur l'a écrit, pas si le modèle l'a deviné
+            plan = plan.model_copy(update={"intention": "question", "besoin_tickets": False})
         if plan.intention == "hors_role":
             return {"plan": plan.model_dump(), "termine": True, "reponse": _reponse(
                 "abstained", "Cette demande dépasse mon rôle documentaire. Je peux expliquer une procédure ou préparer "
@@ -151,12 +156,19 @@ def construire_graphe(corpus, modele, outils, checkpointer=None):
     @etape("rechercher_sources")
     def rechercher_sources(etat, budget):
         u, l = utilisateur(etat["utilisateur"]), limites()
-        # Les codes lus sur la photo précisent la requête (« que signifie ce code ? » ne suffit pas)
+        # Les codes et modèles lus sur la photo précisent la requête (« que signifie ce code ? » ne suffit pas)
         lus = " ".join([etat.get("texte_photo") or "", *((etat.get("analyse_photo") or {}).get("textes_lus", []))])
-        requete = " ".join([etat["question"], *dict.fromkeys(_CODES_PHOTO.findall(lus))]).strip()
-        ids = corpus.rechercher(requete, u, etat.get("photo"), etat["plan"]["besoin_visuel"], l.sources_max)
+        # « Crée un ticket pour » ramènerait les tickets de l'historique au lieu de la procédure utile
+        sujet = _AMORCE_TICKET.sub("", etat["question"]) if etat["plan"]["intention"] == "ticket" else etat["question"]
+        requete = " ".join([sujet, *dict.fromkeys(_REPERES_PHOTO.findall(lus))]).strip()
+        ids = corpus.rechercher(requete, u, etat.get("photo"), etat["plan"]["besoin_visuel"], 3 * l.sources_max)
+        elements, equipements = corpus.charger(ids, u), set(etat.get("equipements_possibles", []))
+        if equipements:
+            # La valeur d'une autre machine serait une erreur dangereuse : on ne garde que les documents de celle-ci
+            elements = [e for e in elements if equipements & set(e["equipement_id"])]
         sources, alertes = [], []
-        for e in corpus.charger(ids, u):
+        for e in elements[:l.sources_max]:
+            del e["equipement_id"]
             texte, suspect = assainir(e["texte"])
             if suspect:
                 alertes.append(e["element_id"])

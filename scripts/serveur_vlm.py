@@ -21,7 +21,7 @@ import time
 def charger(modele: str, revision: str | None, quantification: str):
     import torch
     from transformers import AutoProcessor, BitsAndBytesConfig, Qwen2_5_VLForConditionalGeneration
-    options = {"revision": revision, "device_map": "auto", "dtype": torch.float16 if torch.cuda.is_available() else torch.float32}
+    options = {"revision": revision, "device_map": "auto", "dtype": torch.float16 if torch.cuda.is_available() else torch.bfloat16}
     if quantification == "4bit":
         options["quantization_config"] = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.float16)
     elif quantification == "8bit":

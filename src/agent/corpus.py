@@ -47,10 +47,18 @@ def est_nette(photo: bytes) -> bool:
 class Corpus:
     def rechercher(self, question: str, u: Utilisateur, photo: bytes | None, visuel: bool, top: int) -> list[str]:
         """Identifiants des meilleurs éléments. La recherche visuelle n'est activée que si elle est utile :
-        au livrable 2, elle dégradait le classement des questions purement textuelles."""
+        au livrable 2, elle dégradait le classement des questions purement textuelles.
+
+        Avec une photo, on alterne les résultats textuels et visuels. La fusion RRF seule remplissait le
+        top 5 de figures ressemblantes, sans le tableau qui explique le code lu sur la photo."""
         from src.recherche.moteur import rechercher
-        configuration = "texte+images" if photo or visuel else "texte"
-        return [r.element_id for r in rechercher(question, u, photo=photo, configuration=configuration, top=top)]
+        if not photo and not visuel:
+            return [r.element_id for r in rechercher(question, u, configuration="texte", top=top)]
+        fusion = [r.element_id for r in rechercher(question, u, photo=photo, configuration="texte+images", top=top)]
+        if not photo or not question.strip():
+            return fusion
+        texte = [r.element_id for r in rechercher(question, u, configuration="texte", top=top)]
+        return list(dict.fromkeys(e for paire in zip(texte, fusion) for e in paire))[:top]
 
     def lire_texte_photo(self, photo: bytes) -> str:
         from src.ingestion.ocr import ocr_lignes_rapidocr
@@ -63,7 +71,7 @@ class Corpus:
         with stockage.connexion_postgres() as conn:
             curseur = conn.cursor(row_factory=dict_row)
             lignes = curseur.execute("""SELECT element_id, document_id, version, page, type_element, label, texte,
-                                               image_key, page_key
+                                               image_key, page_key, equipement_id
                                         FROM elements WHERE element_id = ANY(%s) AND groupes_acces && %s""",
                                      (ids, list(u.groupes))).fetchall()
             documents = [r["document_id"] for r in curseur.execute(

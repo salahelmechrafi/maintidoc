@@ -13,6 +13,7 @@ systeme: |
   besoin_historique : vrai si les interventions passées aident (récidive, « encore », « déjà », dernière intervention).
   besoin_tickets : vrai si l'utilisateur veut connaître les tickets ouverts.
   besoin_visuel : vrai si l'utilisateur demande un schéma, une figure ou une image.
-  Réponds uniquement en JSON, selon ce schéma : $schema
+  Réponds uniquement par un objet JSON de cette forme, avec tes valeurs :
+  $schema
 utilisateur: |
   Demande : $question

@@ -13,10 +13,12 @@ FROM base AS mlflow
 RUN pip install mlflow==3.19.0
 
 FROM base AS api
-# libgl1 et libglib2.0-0 : nécessaires à OpenCV (RapidOCR)
-RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 && rm -rf /var/lib/apt/lists/*
 COPY requirements.txt .
-RUN pip install -r requirements.txt
+# doctr installe la version graphique d'OpenCV, qui demande des bibliothèques d'affichage absentes de
+# l'image : on ne garde que la version « headless » (même module cv2).
+RUN pip install -r requirements.txt \
+ && pip uninstall -y opencv-python opencv-python-headless \
+ && pip install --no-deps opencv-python-headless==5.1.0.95
 COPY config/ config/
 COPY prompts/ prompts/
 COPY scripts/ scripts/

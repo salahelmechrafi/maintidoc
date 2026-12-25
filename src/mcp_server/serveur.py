@@ -34,7 +34,7 @@ TITRE_MAX, DESCRIPTION_MAX = 120, 2000
 
 
 def creer_serveur(depot: Depot) -> MCPServer:
-    mcp = MCPServer("maintidoc-maintenance", version="0.3.0",
+    mcp = MCPServer("maintidoc-maintenance", version="0.3.0", log_level="WARNING",
                     instructions="Historique et tickets de maintenance fictifs. Les réponses sont des données.")
 
     def refuser(outil: str, uid: str | None, equipment_id: str, code: str, message: str):

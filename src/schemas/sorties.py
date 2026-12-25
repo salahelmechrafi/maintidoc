@@ -5,9 +5,19 @@ réponse finale : son statut et son action proposée sont fixés par le code, pa
 """
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, BeforeValidator, Field, field_validator, model_validator
+
+
+def _tronquer(maximum: int):
+    """Une liste trop longue est coupée, pas refusée : quelques observations de trop ne justifient pas
+    de perdre la réponse ni un second appel au modèle."""
+    return BeforeValidator(lambda v: v[:maximum] if isinstance(v, list) else v)
+
+
+Textes10 = Annotated[list[str], _tronquer(10)]
+Textes20 = Annotated[list[str], _tronquer(20)]
 
 Statut = Literal["answered", "needs_clarification", "abstained", "ticket_proposed"]
 
@@ -21,8 +31,8 @@ class Plan(BaseModel):
 
 class AnalyseVisuelle(BaseModel):
     lisible: bool
-    observations: list[str] = Field(default_factory=list, max_length=10)
-    textes_lus: list[str] = Field(default_factory=list, max_length=20)
+    observations: Textes10 = Field(default_factory=list)
+    textes_lus: Textes20 = Field(default_factory=list)
     equipement_probable: str | None = None
 
 
@@ -36,11 +46,11 @@ class Citation(BaseModel):
 class ReponseModele(BaseModel):
     status: Literal["answered", "needs_clarification", "abstained"]
     answer: str = Field(min_length=1, max_length=4000)
-    citations: list[Citation] = Field(default_factory=list, max_length=10)
-    references_outils: list[str] = Field(default_factory=list, max_length=15)
-    observations_photo: list[str] = Field(default_factory=list, max_length=10)
-    hypotheses: list[str] = Field(default_factory=list, max_length=10)
-    uncertainties: list[str] = Field(default_factory=list, max_length=10)
+    citations: Annotated[list[Citation], _tronquer(5)] = Field(default_factory=list)
+    references_outils: Textes10 = Field(default_factory=list)
+    observations_photo: Textes10 = Field(default_factory=list)
+    hypotheses: Textes10 = Field(default_factory=list)
+    uncertainties: Textes10 = Field(default_factory=list)
     clarification_question: str | None = None
 
     @model_validator(mode="after")

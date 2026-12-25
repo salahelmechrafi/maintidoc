@@ -91,6 +91,13 @@ def test_valeurs_normalisees():
     assert absentes("80 m³/h", "| Débit (m³/h) | 80 |") == set()
 
 
+def test_sources_d_un_autre_equipement_ecartees(agent):
+    """Une question sur POMPE-B-01 ne reçoit pas la valeur du manuel de la PC-80."""
+    modele = ModeleScripte(ReponseModele=reponse())
+    r = agent(modele, COUPLE, "manuel_pompe_b_p03_txt_01").lancer("Couple de serrage sur POMPE-B-01 ?", "tech_pompes")
+    assert r["sources"] == ["manuel_pompe_b_p03_txt_01"] and "35 N·m" not in modele.vu()
+
+
 # --------------------------------------------------------------------- photo
 def test_photo_floue_demande_une_nouvelle_photo(agent):
     modele = ModeleScripte()
@@ -215,6 +222,12 @@ def test_modification_impose_une_nouvelle_validation(agent, nb_tickets):
     assert nb_tickets() == avant
     fin = service.decider(r["demande_id"], "tech_pompes", "approuver", empreinte=r2["reponse"]["proposed_action"]["empreinte"])
     assert fin["ticket"]["etat"] == "cree" and nb_tickets() == avant + 1
+
+
+def test_ticket_devine_par_le_modele_ignore(agent):
+    """Le modèle croit à une demande de ticket que l'utilisateur n'a pas faite."""
+    r = agent(modele_ticket(), COUPLE).lancer("Applique la consigne de vidange sur POMPE-A-01", "tech_pompes")
+    assert r["reponse"]["status"] == "answered" and not r["en_attente_approbation"] and r["outils"] == []
 
 
 def test_un_autre_utilisateur_ne_peut_pas_approuver(agent, nb_tickets):

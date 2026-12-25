@@ -45,7 +45,7 @@ def baliser(texte: str, **attributs) -> str:
     deviner la balise de fin pour « sortir » de la zone de données."""
     cle = secrets.token_hex(4)
     attrs = "".join(f' {k}="{str(v).replace(chr(34), "")}"' for k, v in attributs.items() if v is not None)
-    return f"<donnees id={cle}{attrs}>\n{_BALISE.sub('', texte)}\n</donnees id={cle}>"
+    return f"<donnees{attrs} balise={cle}>\n{_BALISE.sub('', texte)}\n</donnees balise={cle}>"
 
 
 def nettoyer_reponse(texte: str) -> str:
