@@ -1,0 +1,42 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	verifier_acces(verifier_acces)
+	analyser_demande(analyser_demande)
+	rechercher_sources(rechercher_sources)
+	consulter_historique(consulter_historique)
+	rediger_reponse(rediger_reponse)
+	verifier_reponse(verifier_reponse)
+	preparer_ticket(preparer_ticket)
+	attendre_approbation(attendre_approbation)
+	creer_ticket(creer_ticket)
+	finaliser(finaliser)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> verifier_acces;
+	analyser_demande -.-> finaliser;
+	analyser_demande -.-> rechercher_sources;
+	attendre_approbation -.-> creer_ticket;
+	attendre_approbation -.-> finaliser;
+	consulter_historique -.-> finaliser;
+	consulter_historique -.-> rediger_reponse;
+	creer_ticket --> finaliser;
+	preparer_ticket -.-> attendre_approbation;
+	preparer_ticket -.-> finaliser;
+	rechercher_sources -.-> consulter_historique;
+	rechercher_sources -.-> finaliser;
+	rechercher_sources -.-> rediger_reponse;
+	rediger_reponse -.-> finaliser;
+	rediger_reponse -.-> verifier_reponse;
+	verifier_acces -.-> analyser_demande;
+	verifier_acces -.-> finaliser;
+	verifier_reponse -.-> finaliser;
+	verifier_reponse -.-> preparer_ticket;
+	finaliser --> __end__;
+	attendre_approbation -.-> attendre_approbation;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc

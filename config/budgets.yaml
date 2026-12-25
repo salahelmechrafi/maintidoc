@@ -1,0 +1,11 @@
+# Limites appliquées par le code (src/agent/budget.py), par demande.
+appels_mcp_max: 3
+appels_modele_max: 6
+# secondes de traitement automatique ; l'attente de l'approbation humaine n'est pas comptée
+duree_max_s: 60
+# correction d'une sortie non conforme au schéma : une seule par demande (comptée dans les appels)
+corrections_max: 1
+# taille des données transmises au modèle
+sources_max: 5
+figures_max: 2
+caracteres_par_source: 3000

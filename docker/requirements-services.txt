@@ -1,0 +1,9 @@
+# Serveur MCP et interface : sans PyTorch. Versions identiques à requirements.txt.
+mcp==2.4.1
+uvicorn==0.54.0
+psycopg[binary]==3.3.9
+qdrant-client==1.20.0
+pyyaml==6.0.3
+python-dotenv==1.2.4
+streamlit==1.67.0
+httpx==0.28.1

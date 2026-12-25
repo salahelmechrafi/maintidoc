@@ -1,7 +1,7 @@
 """Page de test Streamlit de MaintiDoc (livrable 2).
 
 Lancement (l'API doit tourner sur le port 8000) :
-    python -m streamlit run src/ui/app.py   (Python du .venv)
+    python -m streamlit run src/interface/app.py   (Python du .venv), page « Recherche »
 
 La page appelle UNIQUEMENT l'API (jamais Qdrant, PostgreSQL ou MinIO directement) :
 les miniatures et les pages passent par /fichiers et /documents/.../pages, donc par le
@@ -23,7 +23,7 @@ DELAI = 300          # secondes : le premier appel charge les modèles (plusieur
 
 st.set_page_config(page_title="MaintiDoc - recherche", layout="wide")
 st.title("MaintiDoc : recherche multimodale")
-st.caption("Livrable 2 : recherche dans le corpus autorisé (la réponse générée par le VLM arrive en semaine 3)")
+st.caption("Livrable 2 : recherche seule dans le corpus autorisé, sans réponse générée")
 
 
 @st.cache_data(ttl=60)

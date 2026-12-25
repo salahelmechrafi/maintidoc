@@ -1,7 +1,8 @@
 # MaintiDoc : assistant documentaire multimodal pour la maintenance
 
 **Équipe ELMECHRAFI-GHZAOUNI** · Module IA générative multimodale · EMSI 2026
-Version rendue pour le livrable 2 : tag `v0.2-L2` (RAG multimodal : ingestion, recherche et contrôle d'accès).
+Livrable 3 : branche `livrable-3` (agent : réponse sourcée, workflow LangGraph, outils MCP, validation humaine).
+Livrable 2 : tag `v0.2-L2` (RAG multimodal : ingestion, recherche et contrôle d'accès).
 
 | Membre | Rôle principal |
 |---|---|
@@ -9,10 +10,10 @@ Version rendue pour le livrable 2 : tag `v0.2-L2` (RAG multimodal : ingestion, r
 | Adam GHZAOUNI | API, contrôle d'accès, serveur MCP, workflow LangGraph, interface |
 
 MaintiDoc est un assistant documentaire multimodal et agentique pour la maintenance de **pompes
-centrifuges** et de **compresseurs**. Au livrable 2, une question en français, avec ou sans photo,
-retrouve les bons passages, tableaux et figures du corpus, **uniquement parmi les documents que
-l'utilisateur a le droit de consulter**. La génération de la réponse par le modèle vision-langage
-arrive en semaine 3.
+centrifuges** et de **compresseurs**. À partir d'une question en français, avec ou sans photo, l'agent
+retrouve les passages et figures du corpus **que l'utilisateur a le droit de consulter**, consulte si besoin
+l'historique de l'équipement, rédige une réponse dont chaque citation est vérifiée, et prépare un ticket
+qui n'est créé **qu'après l'approbation explicite de l'utilisateur**.
 
 Le corpus est **100 % synthétique** (marque fictive « FICTIA Industrie ») : 44 documents, dont 3 scans
 et 6 photos. Il comprend des cas contradictoires, ambigus et piégés, signalés dans `corpus/inventaire.csv`.
@@ -21,27 +22,41 @@ et 6 photos. Il comprend des cas contradictoires, ambigus et piégés, signalés
 
 ## 1. Installation (depuis un clone neuf)
 
-Prérequis : Docker Desktop (avec Compose), Python **3.11**, environ 10 Go de disque libre (modèles
-compris), 8 Go de RAM. **Aucun GPU n'est nécessaire** : tout tourne sur CPU.
+Prérequis : Docker Desktop (avec Compose), environ 15 Go de disque libre, 8 Go de RAM, et un GPU pour le
+modèle vision-langage (Colab gratuit suffit, voir [Modèle](#8-agent-livrable-3)). Tout le reste tourne sur CPU.
 
 ```bash
-git clone https://github.com/salahelmechrafi/maintidoc.git
+git clone -b livrable-3 https://github.com/salahelmechrafi/maintidoc.git
 cd maintidoc
-git checkout v0.2-L2
 
-# 1. Variables d'environnement : copier puis renseigner les deux mots de passe
-cp .env.example .env            # POSTGRES_PASSWORD=...  MINIO_ROOT_PASSWORD=...
+# 1. Variables d'environnement
+cp .env.example .env
+#    à renseigner : POSTGRES_PASSWORD, MINIO_ROOT_PASSWORD, SIGNATURE_SECRET,
+#    puis VLM_BASE_URL, VLM_MODELE et VLM_CLE_API (affichées par le carnet Colab)
 
-# 2. Services de stockage : Qdrant, PostgreSQL, MinIO
-docker compose up -d
+# 2. Tous les services : Qdrant, PostgreSQL, MinIO, serveur MCP, API, interface, MLflow
+docker compose up -d --build
 
-# 3. Environnement Python
-py -3.11 -m venv .venv          # Linux / macOS : python3.11 -m venv .venv
-.venv\Scripts\activate          # Linux / macOS : source .venv/bin/activate
-pip install -r requirements.txt # PyTorch en version CPU (index déclaré dans le fichier)
+# 3. Première fois seulement : ingestion et indexation du corpus
+docker compose exec api python scripts/ingest.py --corpus corpus/ --reset
+```
 
-# 4. Vérification des services
-python scripts/check_infra.py   # doit afficher 3 x [OK]
+| Service | Adresse |
+|---|---|
+| Interface | http://127.0.0.1:8501 |
+| API (documentation) | http://127.0.0.1:8000/docs |
+| MLflow | http://127.0.0.1:5000 |
+| Console MinIO | http://127.0.0.1:9001 |
+
+Le serveur MCP n'est joignable que par l'API : son port n'est pas publié.
+
+**Sans Docker pour l'API** (PC avec peu de mémoire) : `docker compose up -d qdrant postgres minio mlflow`, puis,
+dans un environnement Python 3.11 où `requirements.txt` est installé :
+
+```bash
+python -m src.mcp_server.serveur                       # terminal 1
+python -m uvicorn src.api.main:app --port 8000         # terminal 2
+python -m streamlit run src/interface/app.py           # terminal 3
 ```
 
 **Image MinIO.** MinIO ne publie plus ses images Docker. `docker-compose.yml` utilise l'image officielle
@@ -127,10 +142,10 @@ curl -X POST http://127.0.0.1:8000/search -H "X-Utilisateur: tech_compresseurs" 
      -F "question=Que signifie ce code ?" -F "photo=@eval/photos/q02.jpg"
 ```
 
-**Page de test** (Streamlit, l'API doit tourner) :
+**Page de recherche seule** : page « Recherche » de l'interface (l'API doit tourner) :
 
 ```bash
-python -m streamlit run src/ui/app.py
+python -m streamlit run src/interface/app.py
 ```
 
 Chaîne de recherche (`src/recherche/moteur.py`) :
@@ -157,7 +172,7 @@ Deux protections, toutes deux dans `src/acces/controle.py` :
 - **ouverture d'un fichier protégée** : les groupes sont vérifiés dans PostgreSQL avant toute lecture dans MinIO.
 
 ```bash
-pytest tests/ -v        # 18 tests (services démarrés et corpus indexé)
+pytest tests/test_acces.py -v   # 18 tests (services démarrés et corpus indexé)
 ```
 
 ## 5. Évaluation et benchmarks
@@ -185,17 +200,23 @@ https://github.com/tesseract-ocr/tessdata/raw/4.1.0/fra.traineddata
 ```
 maintidoc/
 ├── README.md  requirements.txt  docker-compose.yml  .env.example  pytest.ini
-├── config/utilisateurs.yaml        utilisateurs fictifs et groupes
+├── config/                         utilisateurs.yaml, budgets.yaml
+├── prompts/                        prompts versionnés (un fichier par usage)
+├── docker/  notebooks/             images Docker, serveur du modèle sur Colab
 ├── src/
 │   ├── config.py                   lecture de .env
 │   ├── ingestion/                  inventaire, extraction PyMuPDF, OCR, découpage, stockage, cohérence
 │   ├── indexation/                 encodeurs (BGE-M3, OpenCLIP) et index Qdrant
 │   ├── recherche/moteur.py         recherche texte / image / photo et fusion RRF
 │   ├── acces/controle.py           filtre Qdrant et contrôle d'ouverture des fichiers
+│   ├── generation/                 prompts, appel du modèle, vérification des citations, garde-fous
+│   ├── agent/                      état, budgets, graphe LangGraph, client MCP, service, suivi MLflow
+│   ├── schemas/sorties.py          schémas Pydantic
+│   ├── mcp_server/                 serveur MCP, dépôt PostgreSQL, données fictives
 │   ├── api/main.py                 API FastAPI
-│   └── ui/app.py                   page de test Streamlit
+│   └── interface/                  Streamlit : agent (app.py) et recherche seule
 ├── scripts/                        ingest.py, evaluer_recherche.py, benchmarks, check_infra.py, corpus/
-├── tests/test_acces.py
+├── tests/                          test_acces, test_ticket, test_injection, test_agent
 ├── eval/                           questions, photos, résultats, benchmarks
 ├── docs/                           diagrammes, livrables, veille, notes pour le rapport
 ├── corpus/                         44 documents + inventaire.csv
@@ -206,8 +227,71 @@ maintidoc/
 
 - **Sur CPU**, le premier appel de recherche charge les deux modèles, ce qui prend 1 à 2 minutes. Les appels suivants prennent quelques secondes.
 - **Les deux modèles chargés ensemble occupent environ 3,3 Go de RAM.** Il faut prévoir au moins 5 Go de disque libre : sous Windows, la mémoire virtuelle s'appuie sur le disque.
-- **L'API et Streamlit tournent en local**, pas dans Docker. Leur équivalent Docker est décrit dans `docs/notes_rapport_L2.md`.
 - **Aucun secret n'est versionné** : `.env` est ignoré par git.
 
 Régénération du corpus (livrable 1) : `pip install reportlab matplotlib`, puis
 `python scripts/corpus/build.py corpus && python scripts/corpus/write_inv.py corpus && python scripts/corpus/check.py corpus`.
+
+## 8. Agent (livrable 3)
+
+La recherche du livrable 2 n'a pas été modifiée : l'agent appelle `rechercher()` comme une étape de son graphe.
+
+![Graphe de l'agent, généré par LangGraph](docs/diagrammes/graphe_agent.png)
+
+(Image produite par `python scripts/dessiner_graphe.py`. Les traits pointillés sont des transitions conditionnelles.)
+
+| Décision | Qui la prend |
+|---|---|
+| Étapes utiles (historique, tickets, schéma) | le modèle, à partir de la **seule** question, jamais d'un document |
+| Transitions, budgets, erreurs | le code |
+| Droits d'accès | le code et le serveur MCP, à chaque appel |
+| Création d'un ticket | l'utilisateur |
+
+**Budgets** (`config/budgets.yaml`) : 3 appels MCP, 6 appels au modèle, 60 s de traitement hors attente humaine.
+En cas de dépassement, de panne ou de sortie non conforme, l'agent s'abstient avec un message clair.
+
+**Citations.** Le code vérifie que l'élément a été retrouvé pour cette demande, que le document et la page
+correspondent, que l'utilisateur y a droit et que les valeurs citées y figurent. Le modèle juge ensuite si
+l'élément soutient l'affirmation ; il peut seulement retirer une citation.
+
+**Ticket.** Le graphe s'interrompt et l'interface affiche le contenu exact. L'approbation produit un
+`approval_token` signé, valable 10 minutes, lié à l'utilisateur et à l'empreinte de l'équipement, du titre et
+de la description. Modifier le ticket change l'empreinte et impose une nouvelle validation. La clé
+d'idempotence est unique dans PostgreSQL : un second envoi renvoie le ticket existant.
+
+**Injections.** Les passages suspects sont retirés et les données sont balisées, mais la protection ne repose pas
+sur ce filtre : le modèle ne dispose d'aucun outil, donc un document piégé ne peut rien déclencher.
+
+### Modèle vision-langage
+
+`Qwen/Qwen2.5-VL-7B-Instruct`, derrière une API compatible OpenAI. Ouvrir
+`notebooks/serveur_vlm_colab.ipynb` dans Colab (GPU T4), choisir une configuration, puis copier les trois lignes
+affichées dans `.env` et relancer `docker compose up -d api`.
+
+| Configuration | Moteur |
+|---|---|
+| A | vLLM, modèle AWQ 4 bits, sortie contrainte au schéma JSON |
+| B | Transformers, bitsandbytes 4 bits (`scripts/serveur_vlm.py`) |
+
+`python scripts/benchmark_inference.py --option ... --version ... --memoire ...` mesure chaque configuration dans
+les mêmes conditions et complète `eval/benchmark_outils.csv`.
+
+### Tests et évaluation
+
+```bash
+pytest tests/ -v                                  # services démarrés et corpus indexé
+python scripts/evaluer_agent.py                   # 15 scénarios (modèle joignable)
+```
+
+| Tests | Ce qu'ils vérifient |
+|---|---|
+| `test_ticket.py` | refus sans approbation, après modification, avec le jeton d'un autre ; pas de doublon |
+| `test_injection.py` | injection dans un document, une image lue par OCR et une réponse MCP, avec un modèle qui **obéit** à l'attaque |
+| `test_agent.py` | statuts, citations fautives, budgets, pannes, validation humaine, API |
+
+Ces tests utilisent le vrai serveur MCP et PostgreSQL ; seuls les réseaux de neurones sont remplacés. Tests et
+évaluation créent leurs tickets dans des schémas séparés, supprimés à la fin.
+
+**MLflow** reçoit pour chaque demande les versions du modèle, des prompts et de l'index, les compteurs et la
+durée de chaque étape, sans question, réponse ni document. L'état d'une demande est effacé dès qu'elle se
+termine ; un ticket laissé en attente reste dans PostgreSQL.

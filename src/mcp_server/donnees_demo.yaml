@@ -1,0 +1,64 @@
+# Données FICTIVES du serveur MCP. Mêmes equipement_id que corpus/inventaire.csv et mêmes
+# interventions que les documents historique_*.pdf du corpus.
+# intervention : [date, numéro, code ou motif, opération, ticket, technicien anonymisé]
+equipements:
+  - id: POMPE-A-01
+    modele: PC-80
+    groupes: [techniciens_pompes, responsables]
+    interventions:
+      - ["2025-01-14", INT-2025-0007, préventif, "Vidange huile palier VG 68 (0,6 L)", TK-1031, T-04]
+      - ["2025-04-02", INT-2025-0061, A04, "Palier 83 °C : niveau d'huile bas, complément 0,1 L", TK-1088, T-02]
+      - ["2025-04-20", INT-2025-0079, A04, "Récidive A04 : alignement corrigé (radial 0,12 mm)", TK-1102, T-04]
+      - ["2025-07-09", INT-2025-0140, préventif, "Vidange huile palier", TK-1167, T-01]
+      - ["2025-10-30", INT-2025-0228, A07, "Remplacement garniture mécanique", TK-1240, T-04]
+      - ["2026-01-12", INT-2026-0004, préventif, "Vidange huile palier", TK-1302, T-02]
+      - ["2026-05-18", INT-2026-0097, A09, "Crépine d'aspiration colmatée, nettoyée", TK-1377, T-01]
+      - ["2026-07-08", INT-2026-0128, préventif, "Vidange huile palier", TK-1401, T-02]
+      - ["2026-09-03", INT-2026-0171, A06, "Vibrations 7,4 mm/s : roulement 6308 remplacé", TK-1430, T-04]
+  - id: POMPE-A-02
+    modele: PC-80
+    groupes: [techniciens_pompes, responsables]
+    interventions:
+      - ["2025-02-03", INT-2025-0019, préventif, "Vidange huile palier", TK-1045, T-02]
+      - ["2025-08-11", INT-2025-0161, A03, "Vanne V2 trouvée fermée aux 3/4 après travaux réseau", TK-1190, T-01]
+      - ["2026-02-24", INT-2026-0039, préventif, "Vidange + contrôle alignement", TK-1331, T-04]
+      - ["2026-10-21", INT-2026-0199, A04, "Palier 81 °C : huile noircie, vidange anticipée", TK-1458, T-02]
+    tickets_ouverts:
+      - [TK-1461, "2026-10-21", "Surveiller température palier après vidange anticipée", "Suivi de l'alarme A04 du 2026-10-21 (INT-2026-0199)."]
+  - id: POMPE-B-01
+    modele: PC-150
+    groupes: [techniciens_pompes, responsables]
+    interventions:
+      - ["2025-03-10", INT-2025-0044, préventif, "Regraissage roulements 15 g", TK-1070, T-03]
+      - ["2025-06-22", INT-2025-0118, B02, "Désamorçage après vidange circuit, réamorcée", TK-1149, T-03]
+      - ["2025-12-05", INT-2025-0262, B07, "Roue encrassée (tartre), nettoyée", TK-1281, T-05]
+      - ["2026-04-14", INT-2026-0072, B04, "Palier 88 °C : excès de graisse retiré", TK-1360, T-03]
+      - ["2026-08-29", INT-2026-0165, préventif, "Regraissage + alignement", TK-1425, T-05]
+  - id: COMP-V-01
+    modele: CV-37
+    groupes: [techniciens_compresseurs, responsables]
+    interventions:
+      - ["2025-02-17", INT-2025-0024, C07, "Vidange FC-46 + filtre à huile (2 000 h)", TK-1052, T-06]
+      - ["2025-05-06", INT-2025-0090, C05, "Cartouche filtre à air remplacée", TK-1112, T-06]
+      - ["2025-08-19", INT-2025-0168, C01, "Température 107 °C : refroidisseur nettoyé", TK-1196, T-07]
+      - ["2025-11-03", INT-2025-0240, C07, "Vidange FC-46 + filtre à huile (2 000 h)", TK-1252, T-06]
+      - ["2026-03-27", INT-2026-0058, C06, "Séparateur remplacé (Δp 1,2 bar)", TK-1349, T-07]
+      - ["2026-07-15", INT-2026-0133, C08, "Purgeur électronique : filtre nettoyé", TK-1404, T-06]
+      - ["2026-10-08", INT-2026-0190, C07, "Vidange FC-46 + filtre à huile", TK-1449, T-07]
+    tickets_ouverts:
+      - [TK-1452, "2026-10-10", "Bruit anormal au passage en charge", "En attente de diagnostic."]
+  - id: COMP-V-02
+    modele: CV-37
+    groupes: [techniciens_compresseurs, responsables]
+    interventions:
+      - ["2025-06-12", INT-2025-0109, C07, "Vidange + filtre à huile", TK-1139, T-07]
+      - ["2025-12-18", INT-2025-0270, C11, "Local à 0 °C : chauffage d'appoint installé", TK-1290, T-06]
+      - ["2026-06-02", INT-2026-0110, C07, "Vidange + filtre à huile", TK-1388, T-07]
+  - id: COMP-P-01
+    modele: CP-11
+    groupes: [techniciens_compresseurs, responsables]
+    interventions:
+      - ["2025-03-04", INT-2025-0038, P06, "Courroies retendues", TK-1064, T-08]
+      - ["2025-09-25", INT-2025-0199, préventif, "Vidange huile carter ISO VG 100", TK-1221, T-08]
+      - ["2026-02-10", INT-2026-0028, P03, "Clapet HP remplacé (température 186 °C)", TK-1320, T-06]
+      - ["2026-09-16", INT-2026-0178, P02, "Complément huile carter 0,3 L", TK-1437, T-08]

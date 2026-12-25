@@ -1,8 +1,7 @@
-# MaintiDoc - services de stockage (livrable 2)
-# Lancement : docker compose up -d     Arrêt : docker compose down
+# MaintiDoc - tous les services (livrable 3)
+# Lancement : docker compose up -d --build     Arrêt : docker compose down
 # Les valeurs viennent du fichier .env (copier .env.example en .env).
-# L'API FastAPI et l'interface Streamlit tournent en local (voir README) ;
-# leur équivalent Docker est décrit dans docs/notes_rapport_L2.md.
+# Le modèle vision-langage tourne à part, sur une machine avec GPU (VLM_BASE_URL, voir README).
 
 name: maintidoc
 
@@ -64,7 +63,118 @@ services:
       timeout: 5s
       retries: 5
 
+  mcp:
+    build: { context: ., dockerfile: docker/Dockerfile, target: services }
+    image: maintidoc-services
+    container_name: maintidoc-mcp
+    restart: unless-stopped
+    command: python -m src.mcp_server.serveur
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-maintidoc}
+      POSTGRES_USER: ${POSTGRES_USER:-maintidoc}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      SIGNATURE_SECRET: ${SIGNATURE_SECRET:?SIGNATURE_SECRET manquant dans .env}
+      MCP_HOST: 0.0.0.0
+      MCP_HOTES_AUTORISES: mcp:8100
+    # pas de port publié : seule l'API joint le serveur MCP
+    depends_on:
+      postgres: { condition: service_healthy }
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8100), 2)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  mlflow:
+    build: { context: ., dockerfile: docker/Dockerfile, target: mlflow }
+    container_name: maintidoc-mlflow
+    restart: unless-stopped
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000 --workers 1
+      --backend-store-uri sqlite:////mlflow/mlflow.db --artifacts-destination /mlflow/artefacts
+      --allowed-hosts mlflow:5000,127.0.0.1:*,localhost:*
+    environment:
+      # tâches de fond de MLflow inutiles ici : elles dépassent la limite mémoire et font redémarrer le service
+      MLFLOW_SERVER_ENABLE_JOB_EXECUTION: "false"
+      MLFLOW_DISABLE_TELEMETRY: "true"
+    ports:
+      - "127.0.0.1:${MLFLOW_PORT:-5000}:5000"
+    volumes:
+      - mlflow_data:/mlflow
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
+  api:
+    build: { context: ., dockerfile: docker/Dockerfile, target: api }
+    container_name: maintidoc-api
+    restart: unless-stopped
+    command: python -m uvicorn src.api.main:app --host 0.0.0.0 --port 8000
+    environment:
+      QDRANT_HOST: qdrant
+      QDRANT_PORT: 6333
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-maintidoc}
+      POSTGRES_USER: ${POSTGRES_USER:-maintidoc}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-maintidoc}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      MINIO_BUCKET: ${MINIO_BUCKET:-maintidoc}
+      SIGNATURE_SECRET: ${SIGNATURE_SECRET}
+      MCP_URL: http://mcp:8100/mcp
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      MLFLOW_ACTIF: ${MLFLOW_ACTIF:-true}
+      VLM_BASE_URL: ${VLM_BASE_URL:-http://host.docker.internal:8200/v1}
+      VLM_MODELE: ${VLM_MODELE:-Qwen/Qwen2.5-VL-7B-Instruct}
+      VLM_REVISION: ${VLM_REVISION:-}
+      VLM_CLE_API: ${VLM_CLE_API:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # modèle servi sur la machine hôte (Linux)
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./corpus:/app/corpus:ro
+      - ./eval:/app/eval
+      - ./data:/app/data
+      - hf_cache:/root/.cache/huggingface        # modèles téléchargés une seule fois
+      - ocr_cache:/usr/local/lib/python3.11/site-packages/rapidocr/models
+    depends_on:
+      qdrant: { condition: service_healthy }
+      postgres: { condition: service_healthy }
+      minio: { condition: service_healthy }
+      mcp: { condition: service_healthy }
+    mem_limit: 5g
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/sante', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  ui:
+    image: maintidoc-services
+    build: { context: ., dockerfile: docker/Dockerfile, target: services }
+    container_name: maintidoc-ui
+    restart: unless-stopped
+    command: python -m streamlit run src/interface/app.py --server.address 0.0.0.0 --server.port 8501 --browser.gatherUsageStats false
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on: [api]
+    mem_limit: 512m
+
 volumes:
+  mlflow_data:
+  hf_cache:
+  ocr_cache:
   qdrant_data:
   postgres_data:
   minio_data:

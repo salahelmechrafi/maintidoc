@@ -24,6 +24,15 @@ transformers==5.22.2
 sentence-transformers==6.3.0
 open-clip-torch==4.2.2
 
+# --- Agent (livrable 3) ---
+langgraph==1.3.6
+langgraph-checkpoint-postgres==3.3.0
+langchain-core==1.9.6
+langchain-openai==1.8.11
+psycopg-pool==3.3.4
+mcp==2.4.1
+mlflow-skinny==3.19.0
+
 # --- OCR des documents scannés ---
 # Outil retenu après benchmark (scripts/benchmark_ocr.py, eval/benchmark_outils.csv)
 rapidocr==3.10.0
@@ -42,6 +51,7 @@ pandas==3.1.1
 pillow==13.0.0
 
 # --- Utilitaires ---
+psutil==7.2.2
 pyyaml==6.0.3
 python-dotenv==1.2.4
 
